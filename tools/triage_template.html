@@ -175,6 +175,8 @@ table.vt tr.c-done td{background:var(--st-done-bg)} table.vt tr.c-done td:first-
 table.vt tr.c-wb td{background:var(--st-wb-bg)} table.vt tr.c-wb td:first-child{border-left-color:var(--st-wb)}
 table.vt td button{font-size:12px;padding:1px 8px}
 table.vt td.fe{cursor:text;position:relative}
+table.vt td.fbtn{white-space:nowrap;text-align:right}
+table.vt td.fbtn button.on{background:var(--st-done);border-color:var(--st-done);color:#fff}
 table.vt td.fe:hover{outline:1px dashed var(--accent,#3a7bd5);outline-offset:-2px}
 table.vt td.fe .pen{visibility:hidden;float:right;color:var(--muted);font-size:12px;margin-left:6px}
 table.vt td.fe:hover .pen{visibility:visible}
@@ -276,6 +278,12 @@ function wbCell(sheet, pid, idx, code) {
   const r = wbRows(sheet, pid)[idx]; if (!r) return false;
   return !!(r.rev || (r.fill || [])[colIdx(sheet, code)]);
 }
+const FIELD_DONE = new Set(['accept','keep','custom']);
+function fieldDone(sheet, pid, idx, code, it) {   // you kept, accepted or edited this field (or it was green already)
+  const k = cellKey(sheet, pid, idx, code), d = it ? S.dec[it.id] || {} : {};
+  return k in S.edits || !!S.ok[k] || FIELD_DONE.has(((d.fields || {})[code] || {}).choice) || wbCell(sheet, pid, idx, code);
+}
+const allFieldsDone = (sheet, pid, idx, it) => ['I5','I3','I4','I6','I7'].every(c => fieldDone(sheet, pid, idx, c, it));
 function pendingFields(it) {   // suggested indicator fields you haven't decided yet
   if (!it || it.col !== 'VAR' || it.key.new) return [];
   const d = S.dec[it.id] || {}, f = d.fields || {};
@@ -310,6 +318,7 @@ function units(pid, sec) {
       else if (d.choice === 'unsure') st = 'unsure';
       else if (['confirm','keepall'].includes(d.choice) || (it && it.status === 'Remove' && d.choice === 'keep') || S.ok[cellKey(sheet,pid,idx,'*')]) st = 'done';
       else if (r.rev) st = 'wb';
+      else if (!(it && it.status === 'Remove') && allFieldsDone(sheet, pid, idx, it)) st = 'done';
       else if (it && (pendingFields(it).length || it.status === 'Remove')) st = 'decide';
       else st = 'check';
       out.push({kind:'var', key:'v|'+idx, sheet, pid, idx, r, it, st});
@@ -569,18 +578,21 @@ function varBody(u) {
   return varTable(u, true);
   function varTable(u, withSug) {
     const anySug = withSug && it && VAR_CODES.some(c => it.suggested[c] && it.suggested[c] !== u.r.vals[colIdx(u.sheet, c)]);
-    let h = `<table class="vt">${anySug ? '<colgroup><col style="width:84px"><col><col></colgroup>' : '<colgroup><col style="width:84px"><col><col style="width:28%"></colgroup>'}
-      <tr><th></th><th>In workbook <span style="font-weight:400">(click a value to edit)</span></th><th>${anySug ? 'Suggested' : ''}</th></tr>`;
+    let h = `<table class="vt">${anySug ? '<colgroup><col style="width:84px"><col><col><col style="width:126px"></colgroup>' : '<colgroup><col style="width:84px"><col><col style="width:126px"></colgroup>'}
+      <tr><th></th><th>In workbook <span style="font-weight:400">(click a value to edit)</span></th>${anySug ? '<th>Suggested</th>' : ''}<th></th></tr>`;
     for (const code of VAR_CODES) {
       const cv = u.r.vals[colIdx(u.sheet, code)], k = cellKey(u.sheet, u.pid, u.idx, code), edited = k in S.edits;
       const sug = withSug && it && it.suggested[code] && it.suggested[code] !== cv ? it.suggested[code] : '';
       const fc = (fd[code] || {}).choice;
-      const cls = fc || edited ? 'c-done' : sug && !d.choice ? 'c-decide' : wbCell(u.sheet, u.pid, u.idx, code) ? 'c-wb' : '';
+      const kept = !!S.ok[k] || fc === 'keep';
+      const cls = fc || edited || S.ok[k] ? 'c-done' : sug && !d.choice ? 'c-decide' : wbCell(u.sheet, u.pid, u.idx, code) ? 'c-wb' : '';
       const fe = esc(JSON.stringify({sheet:u.sheet, pid:u.pid, row:u.idx, code, id: it ? it.id : ''}));
       const shown = edited ? `<span class="was">${shownVal(cv)}</span><b>${shownVal(S.edits[k])}</b>` : shownVal(cv);
       h += `<tr class="${cls}"><td>${COLNAMES[code]}</td><td class="val fe" data-fedit="${fe}" title="Click to edit">${shown}<span class="pen">✎ edit</span></td>`;
-      if (anySug) h += `<td class="val">${sug ? esc(sug) : '<span class="empty">–</span>'}${sug ? `<div style="margin-top:3px"><button data-act="faccept" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='accept'?'on':''}">Accept</button> <button data-act="fkeep" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='keep'?'on':''}">Keep</button></div>` : ''}</td>`;
-      else h += '<td></td>';
+      if (anySug) h += `<td class="val">${sug ? esc(sug) : '<span class="empty">–</span>'}</td>`;
+      const keepBtn = sug ? `<button data-act="fkeep" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='keep'?'on':''}" title="Keep the workbook value">Keep</button>`
+                          : `<button data-act="fok" data-key="${esc(k)}" class="${kept?'on':''}" title="${edited ? 'Edited: already counts as looked at' : 'Looked at: the value is right (green on export)'}" ${edited ? 'disabled' : ''}>${kept || edited ? '✓ Kept' : 'Keep'}</button>`;
+      h += `<td class="fbtn">${sug ? `<button data-act="faccept" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='accept'?'on':''}">Accept</button> ` : ''}${keepBtn}</td>`;
       h += '</tr>';
     }
     return h + '</table>';
@@ -599,7 +611,7 @@ function varActions(u) {
   const doneOn = it ? ['confirm','keepall'].includes(d.choice) : S.ok[okk];
   const steps = `<div class="steps">
       <span class="s1 ${it && S.seen && S.seen[it.id] ? 'ok' : ''}"><span class="n">1</span>${it && it.table && !it.table.none ? 'check the table row (click it)' : hasQuote ? 'check the quote (click it)' : 'check the PDF'}</span><span class="arrow">→</span>
-      <span class="${pend ? '' : 'ok'}"><span class="n">2</span>${it && Object.values(it.suggested).some(Boolean) ? (pend ? `decide ${pend} amber field${pend > 1 ? 's' : ''}` : 'amber fields decided') : 'no suggestions'}</span><span class="arrow">→</span>
+      <span class="${pend || !allFieldsDone(u.sheet, u.pid, u.idx, it) ? '' : 'ok'}"><span class="n">2</span>${pend ? `decide ${pend} amber field${pend > 1 ? 's' : ''}` : (() => { const n = VAR_CODES.filter(c => fieldDone(u.sheet, u.pid, u.idx, c, it)).length; return n === 5 ? 'all fields kept' : `keep each field (${n}/5)`; })()}</span><span class="arrow">→</span>
       <button data-act="rowdone" data-id="${it ? esc(it.id) : ''}" data-key="${esc(okk)}" class="go ${doneOn ? 'on' : ''}" ${pend ? 'disabled title="Decide the amber fields first"' : 'title="Every value in this row is right: green on export"'}><span class="n" style="background:#fff;color:var(--st-done)">3</span>✓ Row checked</button>
     </div>`;
   return steps + `<div class="acts">
@@ -775,6 +787,9 @@ function wireMid() {
         if (choice === 'remove') S.edits[rk] = true; else delete S.edits[rk];
       }
       save(); renderMid(); renderSide(); if (choice) nextOpen(id);
+    } else if (act === 'fok') {
+      const k = b.dataset.key; if (S.ok[k]) delete S.ok[k]; else S.ok[k] = true;
+      save(); renderMid(); renderSide();
     } else if (act === 'faccept' || act === 'fkeep') {
       const col = b.dataset.col, d = S.dec[id] || {}; d.fields = d.fields || {};
       const choice = (d.fields[col] || {}).choice === (act === 'faccept' ? 'accept' : 'keep') ? null : (act === 'faccept' ? 'accept' : 'keep');
@@ -1115,7 +1130,7 @@ function help() {
     <span class="pill st-remove">Will be removed</span>. Finished cards fold up; click one to open it. Use the coloured buttons above the cards to show only one kind.</li>
   <li>Each card shows the value <b>in the workbook</b>, any <b>suggested</b> value, the <b>quote</b> it comes from, and the reasoning. Click a quote to see it highlighted in the PDF.</li>
   <li><b>Overview and Limitations</b>: <b>Accept suggestion</b>, <b>Keep current</b>, <b>✓ Correct</b>, <b>Edit…</b> or <b>Unsure</b>. Click a choice again to undo it.</li>
-  <li><b>Indicators</b>: the same three steps for every variable. <b>1</b> check the table row (or the quote) · <b>2</b> decide each amber field (<b>Accept</b> / <b>Keep</b>), or <b>Accept all suggestions</b> · <b>3</b> <b>✓ Row checked</b>. To change a value, <b>click it</b> in the "In workbook" column (Enter saves); <b>Edit row…</b> edits all five fields at once and marks the row checked. Dropdowns have <b>Other (type your own)…</b> for values outside the codebook list. Folded (finished) cards have a <b>✎ Edit</b> button. <b>Remove row</b> deletes it on export.</li>
+  <li><b>Indicators</b>: the same three steps for every variable. <b>1</b> check the table row (or the quote) · <b>2</b> go through the five fields: <b>Keep</b> each one you looked at, or <b>Accept</b> the suggestion on amber fields (a field turns green once kept, accepted or edited; when all five are, the row is done) · <b>3</b> or click <b>✓ Row checked</b> to keep the whole row at once. To change a value, <b>click it</b> in the "In workbook" column (Enter saves); <b>Edit row…</b> edits all five fields at once and marks the row checked. Dropdowns have <b>Other (type your own)…</b> for values outside the codebook list. Folded (finished) cards have a <b>✎ Edit</b> button. <b>Remove row</b> deletes it on export.</li>
   <li>Every field you decide on is coloured green on export, as are rows you add. <b>Unsure</b> is not. <b>Mark section reviewed</b> colours the whole section green.</li>
   <li><b>⬇ Export xlsx</b> writes a new organised_extraction.xlsx with every accepted or edited value, added and removed rows and the green colouring. A list of changes is shown and can be downloaded.</li>
   </ol>

@@ -35,8 +35,10 @@ colour in the workbook) next to the PDF, with the quote it came from highlighted
    PDF.
    - **Overview / Limitations**: **Accept**, **Keep**, **✓ Correct**, **Edit…** or **Unsure**.
    - **Indicators** (the same three steps for every variable): **1** check the table row,
-     **2** decide each amber field (Accept / Keep, or *Accept all suggestions*),
-     **3** **✓ Row checked**. To change a value, click it in the "In workbook" column (Enter saves). *Edit row…* edits all
+     **2** go through the five fields: **Keep** each one you looked at, or Accept / Keep the
+     suggestion on amber fields (or *Accept all suggestions*). A field turns green once kept,
+     accepted or edited, and the row is done when all five are. **3** **✓ Row checked** keeps
+     the whole row at once. To change a value, click it in the "In workbook" column (Enter saves). *Edit row…* edits all
      five fields at once and marks the row checked. Dropdowns have *Other (type your own)…*,
      and folded cards have a **✎ Edit** button.
      Each card links to two pieces of evidence. **▦ Table N: this variable's row** outlines the
