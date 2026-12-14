@@ -677,6 +677,7 @@ function fieldInput(code, v, attrs) {
   return `<input type="text" ${attrs} value="${esc(v)}">`;
 }
 
+function sameBytes(a, b) { const x = new Uint8Array(a), y = new Uint8Array(b); if (x.length !== y.length) return false; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false; return true; }
 /* ---------- interactions ---------- */
 function setVarField(c, code, v, it, d) {   // one Indicators field: export value + per-field decision
   const k = cellKey(c.sheet, c.pid, c.row, code), cv = curVal(c.sheet, c.pid, c.row, code);
@@ -888,6 +889,7 @@ const PDF = {
     } catch (e) { console.warn(e); }
     renderSide(); if (cur.pid != null) this.show(cur.pid);
   },
+  async unstore(pid) { try { const db = await this.db(); db.transaction('pdf','readwrite').objectStore('pdf').delete(pid); } catch (e) {} },
   async store(pid, buf) { try { const db = await this.db(); db.transaction('pdf','readwrite').objectStore('pdf').put(buf, pid); } catch (e) {} },
   async add(fileList) {
     const files = [...fileList].filter(f => /\.pdf$/i.test(f.name));
@@ -904,8 +906,13 @@ const PDF = {
         if (bySha[h]) { pid = bySha[h]; how = 'identical file'; }
       }
       if (pid == null && bySize[buf.byteLength] && bySize[buf.byteLength].length === 1) { pid = bySize[buf.byteLength][0]; how = 'file size'; }
+      if (pid == null) { pid = this.bestTitle(f.name.replace(/\.pdf$/i, ''), 0.9); if (pid != null) how = 'title in file name'; }
       if (pid == null) { pid = await this.byTitle(buf); if (pid != null) how = 'title on first page'; }
-      if (pid != null) { this.files[pid] = buf; this.store(pid, buf); }
+      if (pid != null) {
+        for (const [other, b] of Object.entries(this.files))      // the same file stored under another paper: drop it
+          if (+other !== pid && b && b.byteLength === buf.byteLength && sameBytes(b, buf)) { delete this.files[other]; this.unstore(+other); }
+        this.files[pid] = buf; this.store(pid, buf);
+      }
       report.push([f.name, pid, how]);
     }
     const missing = Object.keys(P).filter(p => !this.files[p]).map(Number);
@@ -915,21 +922,32 @@ const PDF = {
       <p><button onclick="closeModal()">Close</button></p>`);
     renderSide(); if (cur.pid != null) this.show(cur.pid);
   },
+  /* Paper whose title best matches some text: the whole title as a phrase wins outright; otherwise
+     the share of its words (whole words) found, ties broken by how many words matched. A tie for
+     first place is no match. */
+  bestTitle(text, minScore) {
+    const norm = t => ' ' + t.toLowerCase().replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+    const T = norm(text), have = new Set(T.split(' '));
+    const scored = [];
+    for (const [pid, p] of Object.entries(P)) {
+      const title = norm(p.title || ''); const words = title.split(' ').filter(w => w.length > 3);
+      if (!words.length) continue;
+      const head = norm(title.split(' ').filter(Boolean).slice(0, 8).join(' '));
+      const n = words.filter(w => have.has(w)).length;
+      scored.push({pid: +pid, sc: T.includes(head) ? 2 : n / words.length, n});
+    }
+    scored.sort((a, b) => b.sc - a.sc || b.n - a.n);
+    const [a, b] = scored;
+    if (!a || a.sc < minScore) return null;
+    if (b && b.sc === a.sc && b.n === a.n) return null;
+    return a.pid;
+  },
   async byTitle(buf) {
     try {
       const doc = await this.lib.getDocument({data: buf.slice(0)}).promise;
       let text = '';
       for (let i = 1; i <= Math.min(2, doc.numPages); i++) { const tc = await (await doc.getPage(i)).getTextContent(); text += ' ' + tc.items.map(x => x.str).join(' '); }
-      const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ');
-      text = norm(text);
-      let best = null, bestScore = 0;
-      for (const [pid, p] of Object.entries(P)) {
-        const words = norm(p.title || '').split(' ').filter(w => w.length > 3);
-        if (!words.length) continue;
-        const sc = words.filter(w => text.includes(w)).length / words.length;
-        if (sc > bestScore) { bestScore = sc; best = +pid; }
-      }
-      return bestScore >= 0.85 ? best : null;
+      return this.bestTitle(text, 0.85);
     } catch (e) { return null; }
   },
   async show(pid) {
