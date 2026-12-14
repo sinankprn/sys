@@ -93,8 +93,15 @@ class Paper:
         ev = ROOT / "evidence"
         cols = ["Tag", "Section", "Field", "Category", "Value", "Suggested", "Status", "Basis", "Quote", "Location", "Reasoning"]
         if self.rows:
-            with open(ev / f"paper_{self.pid:02d}.csv", "w", newline="", encoding="utf-8") as f:
-                w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(self.rows)
+            out = ev / f"paper_{self.pid:02d}.csv"
+            rows = self.rows
+            # Limitations-only build (no Overview rows written): keep the file's other rows as they are.
+            if out.exists() and not any(r["Section"] == "Overview" for r in rows):
+                with open(out, newline="", encoding="utf-8") as f:
+                    keep = [r for r in csv.DictReader(f) if not r["Tag"].startswith("L5-")]
+                rows = keep + rows
+            with open(out, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
         if self.irows:
             with open(ev / f"paper_{self.pid:02d}_indicators.csv", "w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, list(self.irows[0].keys())); w.writeheader(); w.writerows(self.irows)

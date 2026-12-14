@@ -1,0 +1,10 @@
+import sys; sys.path.insert(0, "tools")
+from evidence_writer import Paper
+p = Paper(1)  # Limitations only (Overview reviewed by the user)
+p.lim("Lim", 1, quote="the study incorporated responses", loc="p.17")
+p.lim("Lim", 2, quote="The second limitation was the time gap", loc="p.17")
+p.lim("Lim", 3, quote="this study did not focus on strategic", loc="p.17")
+p.lim("FR", 1, quote="Future research", loc="p.17", why="'Future research should include several perspectives, including players, partners, and other community stakeholders, across levels of the organization on the capacity impacts of external agent relationships.'")
+p.lim("FR", 2, quote="this study did not focus on strategic", loc="p.17", why="Stated as 'an area in need of attention'; the follow-on recommendation is legacy plans (FR3).")
+p.lim("FR", 3, quote="Legacy plans are one avenue for", loc="p.17")
+p.save()

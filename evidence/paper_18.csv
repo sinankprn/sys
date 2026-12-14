@@ -1,0 +1,31 @@
+Tag,Section,Field,Category,Value,Suggested,Status,Basis,Quote,Location,Reasoning
+O2,Overview,Reference,Bibliographic,Rulofs et al. (2019),,Matches,Stated,Bettina Rulofs,p.1,"O2: five authors, first author Rulofs, so 'et al.'."
+O3,Overview,DOI,Bibliographic,https://doi.org/10.1111/chso.12322,,Matches,Stated,DOI:10.1111/chso.12322,p.1,
+O4,Overview,Year,Bibliographic,2019,,Matches,Stated,"CHILDREN & SOCIETY VOLUME 33, (2019) pp. 270–285",p.1,
+O5,Overview,Journal,Bibliographic,Children & Society,,Matches,Stated,"CHILDREN & SOCIETY VOLUME 33, (2019) pp. 270–285",p.1,
+O6,Overview,Countries,Sample & setting,Germany,,Matches,Stated,The research context of this study is Germany,p.6,
+O7,Overview,Multi-sport,Sample & setting,Yes,,Matches,Inferred,Club offers more than one type of sport (1 = yes),p.7,"O7: national sample of all VSCs, with single- and multi-sport clubs."
+O8,Overview,Sports,Sample & setting,Not specified,,Matches,Inferred,sport dummies of the 20 most practiced sports in the sample are included,p.9,"O8: 'sport dummies of the 20 most practiced sports' are included but not named, so 'Not specified'."
+O9,Overview,Approach,Design & methods,Quantitative,,Matches,Stated,The empirical analyses consist of descriptive statistics and three regression models (OLS).,p.9,
+O10,Overview,Time design,Design & methods,Cross-sectional,,Matches,Stated,The present study used only data,p.6,"O10: one wave (the sixth) of the panel, so cross-sectional."
+O11,Overview,Research method,Design & methods,Survey: single wave,,Matches,Stated,The present study used only data,p.6,
+O12,Overview,Data collection,Design & methods,Online survey,,Matches,Stated,The data were collected in autumn 2015 via an online survey.,p.6,
+O13,Overview,Club sample size,Sample & setting,8571,,Matches,Stated,the number of cases for the present study amounted to n = 8571,p.6,
+O14,Overview,Participant sample size,Sample & setting,,,Matches,Stated,Questionnaires were ﬁlled in by representatives of each club.,p.6,"O14: one representative per club, so blank."
+O15,Overview,HR,Human Resources Capacity,True,,Matches,Stated,resource capacity is operationalised by a set of different variables,p.6,
+O16,Overview,Financial,Financial Capacity,True,,Matches,Stated,Clubs’ ﬁnancial capacity is measured by the perceived severity of their ﬁnancial problems,p.8,
+O17,Overview,Infrastructure,Infrastructure and Process Capacity,True,,Matches,Stated,"With regard to infrastructure, the dummy variable own_fac",p.8,
+O18,Overview,Planning,Planning and Development Capacity,True,,Matches,Stated,A club’s planning capacity is determined by three variables.,p.8,
+O19,Overview,Relationships,Relationship and Network Capacity,False,TRUE,Suggest change,Stated,"The network capacity, operationalised as clubs being accredited",p.12,"O19: the authors explicitly operationalise network capacity as recognition in the free youth welfare system (youthaid, p.5 and p.12), so TRUE. See I-V10."
+O20,Overview,External,External,True,,Decision needed,Inferred,as there might be differences,p.9,"O20 (judgement): no variable is framed as external by the authors. The only environmental variables are controls: community size and federal-state dummies (differences in rules and regulations). TRUE holds only if you code community size (I-V22) as External, as paper 25; otherwise set FALSE with Edit."
+O21,Overview,Critical elements used,Frameworks & critical elements,No,,Matches,Inferred,Mountjoy and others (2015) identiﬁed key pillars,p.4,O21: Doherty et al.'s critical elements are not cited or used; No.
+O22,Overview,Statistical models,Design & methods,Linear regression (OLS),,Matches,Stated,The empirical analyses consist of descriptive statistics and three regression models (OLS).,p.9,
+O23,Overview,Other analyses,Design & methods,,Descriptive statistics,Suggest change,Stated,The empirical analyses consist of descriptive statistics and three regression models (OLS).,p.9,"O23: descriptive statistics are stated as part of the analysis (Tables 1–4). Breusch–Pagan and VIF are model diagnostics, so they are not listed."
+L5-Lim1,Limitations,Limitation 1,Limitations & future research,"Reduction from 20,546 to 8,571 clubs may cause selection bias (responding clubs may already be more engaged)",,Matches,Stated,This reduction in sample size might lead,p.6,"Stated in the methods, not a limitations section."
+L5-Lim2,Limitations,Limitation 2,Limitations & future research,Outcome (actual protection of children) cannot be measured directly; study measures outputs (self-assessment and number of measures),,Matches,Stated,the desired outcome of the,p.6,
+L5-Lim3,Limitations,Limitation 3,Limitations & future research,Study limited to Germany; results may not be generalisable to other countries,,Matches,Stated,"This study is limited to Germany, and the results may not be generalisable",p.13,
+L5-FR1,Limitations,Future research 1,Limitations & future research,Monitor the dissemination of child protection policy down to the club level of the sport system,,Matches,Stated,there is a strong need to monitor the dissemination of policy,p.13,
+L5-FR2,Limitations,Future research 2,Limitations & future research,Further efforts needed to fully activate VSCs to prevent sexual violence and safeguard children,,Matches,Stated,efforts are needed to fully activate VSCs to prevent sexual violence and safeguard children,p.13,
+L5-FR3,Limitations,Future research 3,Limitations & future research,Sport governing bodies should specifically target traditional clubs to develop their awareness of child protection,,Matches,Stated,speciﬁcally target traditional clubs,p.13,"A practical recommendation for governing bodies rather than future research; kept, but you may remove it."
+L5-FR4,Limitations,Future research 4,Limitations & future research,Explore what competencies female leaders add to club capacity for child protection,,Matches,Stated,the question of what kinds of competencies female leaders add to a club’s capacity,p.13,
+L5-FR5,Limitations,Future research 5,Limitations & future research,Other nations with VSC based sport systems can use this approach to evaluate club engagement in child protection,,Matches,Stated,the present study can provide guidance to help other nations,p.13,

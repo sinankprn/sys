@@ -1,0 +1,28 @@
+Tag,Section,Field,Category,Value,Suggested,Status,Basis,Quote,Location,Reasoning
+O2,Overview,Reference,Bibliographic,Swierzy et al. (2019),,Matches,Stated,"Philipp Swierzy, Pamela Wicker & Christoph Breuer (2019)",p.1,
+O3,Overview,DOI,Bibliographic,https://doi.org/10.1080/1091367X.2018.1438289,,Matches,Stated,https://doi.org/10.1080/1091367X.2018.1438289,p.1,
+O4,Overview,Year,Bibliographic,2019,,Matches,Stated,"2019, VOL. 23, NO. 4, 325–336",p.1,O4: issue year 2019 (published online 23 Feb 2018).
+O5,Overview,Journal,Bibliographic,Measurement in Physical Education and Exercise Science,,Matches,Stated,MEASUREMENT IN PHYSICAL EDUCATION AND EXERCISE SCIENCE,p.1,
+O6,Overview,Countries,Sample & setting,Germany,,Matches,Stated,field clubs located in the geographical area of the,p.4,
+O7,Overview,Multi-sport,Sample & setting,Yes,,Matches,Stated,are multi-sports,p.5,O7: 70% of clubs are multi-sport.
+O8,Overview,Sports,Sample & setting,Football (soccer); Track and field,,Matches,Stated,distributed amongst football and track and,p.4,
+O9,Overview,Approach,Design & methods,Quantitative,,Matches,Stated,"Thus, multilevel probit regressions were estimated.",p.6,
+O10,Overview,Time design,Design & methods,Cross-sectional,,Matches,Stated,Between March 15 and,p.5,"O10: one club survey and one member survey in spring 2016, so cross-sectional."
+O11,Overview,Research method,Design & methods,Survey: clubs + members (multilevel),,Matches,Stated,"To gather individual-level data, clubs were asked to",p.5,
+O12,Overview,Data collection,Design & methods,Online survey,,Matches,Stated,Online questionnaires,p.4,
+O13,Overview,Club sample size,Sample & setting,228,,Matches,Stated,a total of 636 adult members from 228 clubs,p.5,
+O14,Overview,Participant sample size,Sample & setting,,636,Suggest change,Stated,a total of 636 adult members from 228 clubs,p.5,"O14: the member survey has individual respondents (636 members), which the codebook counts ('for surveys, also count individual respondents such as members')."
+O15,Overview,HR,Human Resources Capacity,True,,Matches,Stated,Human resources capacity is measured by the number,p.5,
+O16,Overview,Financial,Financial Capacity,True,,Matches,Stated,The two financial capacity items capture,p.5,
+O17,Overview,Infrastructure,Infrastructure and Process Capacity,True,,Matches,Stated,Infrastructure and process capacity includes a measure,p.5,
+O18,Overview,Planning,Planning and Development Capacity,True,,Matches,Stated,The extent to which clubs follow a,p.5,
+O19,Overview,Relationships,Relationship and Network Capacity,True,,Matches,Stated,with the number of co-operations with other institutions,p.5,
+O20,Overview,External,External,False,,Matches,Stated,all acting in a,p.6,"O20: no external factors are measured; the authors stress clubs act in one homogeneous area with similar legal, economic, social and political circumstances, so FALSE."
+O21,Overview,Critical elements used,Frameworks & critical elements,No,,Matches,Stated,dimensions of organizational capacity are captured,p.5,"O21: capacity items follow earlier Swierzy/Wicker & Breuer studies; Doherty et al. (2014) is only cited to define human resources, so No."
+O22,Overview,Statistical models,Design & methods,Multilevel / mixed-effects; Probit regression,,Matches,Stated,"Thus, multilevel probit regressions were estimated.",p.6,"O22: multilevel probit models, compared with conventional probit regressions (Tables 3 and 4)."
+O23,Overview,Other analyses,Design & methods,,,Matches,Stated,The contextual variables were checked for,p.5,"O23: correlations and VIF are only multicollinearity diagnostics, so not listed; blank."
+L5-Lim1,Limitations,Limitation 1,Limitations & future research,"Sample limited to North Rhine-Westphalian nonprofit football and track and field clubs and their members, so generalisation to other regions, organisations, individuals and sports must be made with caution",,Matches,Stated,as this study investigates a sample of North-Rhine,p.10,
+L5-Lim2,Limitations,Limitation 2,Limitations & future research,Further levels potentially relevant to voluntary engagement (e.g. community- or state-level factors) were not considered,,Matches,Stated,further levels of potential relevance for,p.11,
+L5-FR1,Limitations,Future research 1,Limitations & future research,Include further levels (e.g. community- or state-level factors) in future studies,,Matches,Stated,state-level factors) were not considered but should be,p.11,
+L5-FR2,Limitations,Future research 2,Limitations & future research,Apply MLM with more than two levels of data to better understand higher-level determinants of individual behaviour in sport management,,Matches,Stated,"Technically, MLM",p.11,
+L5-FR3,Limitations,Future research 3,Limitations & future research,Apply MLM more widely in sport management research where data are nested,,Matches,Stated,apply MLM to a greater extent as this procedure,p.2,"From the introduction, not the limitations paragraph."

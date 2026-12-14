@@ -1,0 +1,31 @@
+Tag,Section,Field,Category,Value,Suggested,Status,Basis,Quote,Location,Reasoning
+O2,Overview,Reference,Bibliographic,Nowy et al. (2020),,Matches,Stated,Tobias Nowy1,p.22,"O2: three authors (Nowy, Feiler, Breuer), so 'et al.'."
+O3,Overview,DOI,Bibliographic,https://doi.org/10.1177/0193723519875889,,Matches,Stated,https://doi.org/10.1177/0193723519875889,p.22,
+O4,Overview,Year,Bibliographic,2020,,Matches,Stated,"2020, Vol. 44(1)",p.22,O4: issue year 2020 (online 2019).
+O5,Overview,Journal,Bibliographic,Journal of Sport and Social Issues,,Matches,Stated,Journal of Sport and Social Issues,p.22,
+O6,Overview,Countries,Sample & setting,Germany,,Matches,Stated,Data from an online survey of sports clubs in Germany were used,p.29,
+O7,Overview,Multi-sport,Sample & setting,Yes,,Matches,Stated,Club offers more than one sport,p.32,
+O8,Overview,Sports,Sample & setting,Not specified,,Matches,Stated,Club offers football,p.33,"O8: a national sample of all sports clubs; only football is named (as a control), so 'Not specified'."
+O9,Overview,Approach,Design & methods,Quantitative,,Matches,Stated,four logit models were constructed,p.33,
+O10,Overview,Time design,Design & methods,Cross-sectional,,Matches,Stated,that was accessible from September to,p.29,O10: one survey wave (Sept–Dec 2015); the authors call the data cross-sectional.
+O11,Overview,Research method,Design & methods,Survey: single wave,,Matches,Stated,were invited to take part in the online survey,p.29,
+O12,Overview,Data collection,Design & methods,Online survey,,Matches,Stated,Data from an online survey of sports clubs in Germany were used,p.29,
+O13,Overview,Club sample size,Sample & setting,5170,,Matches,Stated,"only complete cases were considered for the underlying study (n = 5,170)",p.29,
+O14,Overview,Participant sample size,Sample & setting,,,Matches,Stated,Almost 94% of the respondents were members,p.29,"O14: board members answered for their club (sometimes more than one per club), so no participant sample: blank."
+O15,Overview,HR,Human Resources Capacity,True,,Matches,Stated,HR capacity is measured by the number of members,p.30,
+O16,Overview,Financial,Financial Capacity,True,,Matches,Stated,Financial capacity is reflected by a clubs’ annual revenues per member,p.30,
+O17,Overview,Infrastructure,Infrastructure and Process Capacity,True,,Matches,Stated,"Infrastructure and process capacity comprise availability, condition, and adequacy of",p.31,
+O18,Overview,Planning,Planning and Development Capacity,True,,Matches,Stated,Planning and development capacity is approximated by a club’s involvement in,p.31,
+O19,Overview,Relationships,Relationship and Network Capacity,True,,Matches,Stated,constitutes a club’s relationship and network capacity (cooperation),p.31,
+O20,Overview,External,External,True,,Matches,Stated,Further external facilitators and constraints captured perceived,p.31,
+O21,Overview,Critical elements used,Frameworks & critical elements,Partly,,Matches,Stated,common focus and the presence of potentially marginalized members,p.27,"O21: Doherty et al. (2014) is used to justify some HR elements (common focus, marginalised members), but the measures are not built from the critical-elements list, so Partly."
+O22,Overview,Statistical models,Design & methods,Ordered logit; Logistic regression,,Matches,Stated,A generalized ordered logit (GOLogit),p.33,O22: generalised ordered logit (Model 1) and three binary logit models (Models 2–4).
+O23,Overview,Other analyses,Design & methods,,Descriptive statistics,Suggest change,Stated,Descriptive statistics are used to portray the extent to which different types of clubs are,p.33,O23: engagement is described across institutional logics with descriptive statistics (Table 5) before the models. Currently blank.
+L5-Lim1,Limitations,Limitation 1,Limitations & future research,"Explorative study; potentially important predictors may not have been included, which may explain the relatively low absolute R2 values",,Matches,Stated,As the study is rather explorative in nature,p.40,
+L5-Lim2,Limitations,Limitation 2,Limitations & future research,"Surveys mainly completed by one board member, whose assessment may not reflect the general club opinion",,Matches,Stated,surveys were mainly completed by one board member,p.40,
+L5-Lim3,Limitations,Limitation 3,Limitations & future research,Risk of social desirability bias in presenting the club in a positive way,,Matches,Stated,carries the risk of (social) desirability,p.40,
+L5-Lim4,Limitations,Limitation 4,Limitations & future research,"Cross-sectional data, so changes in engagement over time cannot be assessed",,Matches,Stated,"Moreover, this study is based on cross-sectional data.",p.40,
+L5-FR1,Limitations,Future research 1,Limitations & future research,"Control for social desirability (e.g., Marlowe Crowne Social Desirability Scale)",,Matches,Stated,Future studies should control for such social desirability,p.40,
+L5-FR2,Limitations,Future research 2,Limitations & future research,Compare refugee engagement across different countries,,Matches,Stated,"across different countries, and how engagement levels change over time",p.41,
+L5-FR3,Limitations,Future research 3,Limitations & future research,Examine how engagement levels change over time,,Matches,Stated,"across different countries, and how engagement levels change over time",p.41,
+L5-FR4,Limitations,Future research 4,Limitations & future research,Evaluate the third phase of refugee integration (quality and sustainability of integration) with larger samples,,Matches,Stated,"sustainability of integration, remains to be empirically evaluated with larger samples",p.41,
