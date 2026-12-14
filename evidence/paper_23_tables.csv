@@ -1,0 +1,5 @@
+Tag,Table quote,Location,Note
+I-V2,only formal,p.6,VOL_FORMAL row
+I-V3,only informal,p.6,VOL_INFORMAL row
+I-V5,CLUBSIZE,p.6,
+I-V19,Age (in years) squared,p.6,"Controls are several Individual-level rows in Table 1 (AGE, AGESQ, MALE, INCOME, ...); link points to AGESQ"

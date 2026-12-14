@@ -30,6 +30,8 @@ import pandas as pd
 import pymupdf
 
 sys.path.insert(0, str(Path(__file__).parent))
+from table_anchors import find_row, overrides as table_overrides
+from table_rows import Tables
 from evidence import find_quote, page_hint, merge_line_rects  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -182,6 +184,7 @@ def evidence_items(pid, sheets, group, doc, problems):
     ind = ROOT / "evidence" / f"paper_{pid:02d}_indicators.csv"
     if ind.exists():
         df = pd.read_csv(ind, dtype=str).fillna("")
+        tables, ov = (Tables(doc), table_overrides(pid)) if doc else (None, {})
         for i, r in df.iterrows():
             m = re.match(r"^I-V(\d+)(\+?)$", r["Tag"].strip())
             if not m:
@@ -197,8 +200,23 @@ def evidence_items(pid, sheets, group, doc, problems):
                           "key": {"n": m.group(1), "new": bool(m.group(2))}, "field": r["Indicator"],
                           "category": "", "suggested": sug, "status": r["Status"] or "Matches",
                           "basis": r["Basis"], "quote": r["Quote"], "location": r["Location"],
-                          "reasoning": r["Reasoning"], "page": page, "boxes": boxes})
+                          "reasoning": r["Reasoning"], "page": page, "boxes": boxes,
+                          "table": table_info(doc, tables, r, ov.get(r["Tag"].strip()), pid, problems)})
     return items
+
+
+def table_info(doc, tables, r, ov, pid, problems):
+    """The table row the variable comes from: {page, boxes, label}, 'none' (not in a table) or None."""
+    if not doc:
+        return None
+    res = find_row(doc, tables, r, ov)
+    if res is None:
+        if not r["Tag"].strip().endswith("+"):
+            problems.append(f"paper {pid} {r['Tag']}: no table row found")
+        return None
+    if res.get("none"):
+        return {"none": True, "note": res["note"]}
+    return {"page": res["page"], "boxes": res["boxes"], "label": res["label"]}
 
 
 def current(sheets, it):

@@ -11,6 +11,7 @@
 | `sinanverification/` | **Your completed checklists** (verdicts and notes), plus `verification_log.xlsx` (Change log and Verification record) |
 | `highlighted/` | Highlighted copy of each checked paper (kept local; not committed) |
 | `tools/triage_build.py` → `triage/triage.html` | **Triage tool** (offline, single HTML file; see below). Not committed: rebuild it or use the copy sent to you |
+| `evidence/paper_XX_tables.csv` | Optional table-row overrides for indicators: Tag, Table quote (short exact text from the variable's row, or `none`), Location, Note. Check a paper with `python tools/table_anchors.py XX` |
 | `evidence/build_XX.py` | Script that writes a paper's evidence CSVs (`paper_XX.csv`, `paper_XX_indicators.csv`) via `tools/evidence_writer.py` |
 | `tools/evidence.py` | Builds the evidence table and the highlighted PDF from `evidence/paper_XX.csv` |
 | `archive/` | Everything else: the raw extraction workbook, the Python pipeline that built the first organised version, its summary tables, figures, quality checks and review workflow. See `archive/README.md` |
@@ -33,9 +34,14 @@ colour in the workbook) next to the PDF, with the quote it came from highlighted
    the sheet), red = will be removed. Finished cards fold up. Click a quote to see it in the
    PDF.
    - **Overview / Limitations**: **Accept**, **Keep**, **✓ Correct**, **Edit…** or **Unsure**.
-   - **Indicators** (the same three steps for every variable): **1** check the quote,
+   - **Indicators** (the same three steps for every variable): **1** check the table row,
      **2** decide each amber field (Accept / Keep, or *Accept all suggestions*),
      **3** **✓ Row checked**. *Edit row…* changes any field and marks the row checked.
+     Each card links to two pieces of evidence. **▦ Table N: this variable's row** outlines the
+     variable's whole row in blue, including its definition and descriptives. **Text** is the
+     quote from the body text. If a variable has no row of its own (for example the table is
+     transposed or printed sideways, or the variable is only described in the text), the card
+     says so and the text quote is the evidence.
 3. Every field you decide on is filled green on export, just like your manual colouring. That
    covers Accept, Keep, ✓ Correct, Edit, ✓ Row correct, and rows you add. **Unsure** is not
    coloured. **Mark section reviewed** colours a whole tab green.

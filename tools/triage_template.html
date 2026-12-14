@@ -107,6 +107,14 @@ table.cells th{background:#f1f4f8;font-weight:600;font-size:12px}
 .pg .lbl{position:absolute;top:-1px;left:-1px;background:#3b434c;color:#fff;font-size:10.5px;padding:0 5px;border-radius:0 0 4px 0}
 .hl{position:absolute;background:rgba(255,213,0,.38);outline:1px solid rgba(200,150,0,.7);mix-blend-mode:multiply;pointer-events:none}
 .hl.flash{animation:fl 1.6s ease-out 1}
+.hl.row{background:rgba(58,123,213,.16);outline:2px solid rgba(58,123,213,.75);mix-blend-mode:multiply}
+.hl.row.flash{animation:flr 1.6s ease-out 1}
+@keyframes flr{0%{background:rgba(58,123,213,.45)}100%{background:rgba(58,123,213,.16)}}
+.trow{border-left:3px solid var(--st-add);padding:3px 9px;margin:6px 0;background:#eef4fd;cursor:pointer;font-size:13px;border-radius:0 4px 4px 0;font-weight:600;color:#1f4f96}
+.trow:hover{background:#e0ebfb}
+.trow .pg{font-size:11px;color:var(--accent);margin-left:6px}
+.tnone{font-size:12px;color:var(--muted);margin:6px 0;font-style:italic}
+.qlbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
 @keyframes fl{0%{background:rgba(255,120,0,.75)}100%{background:rgba(255,213,0,.38)}}
 .placeholder{color:#e4e8ec;padding:40px 24px;text-align:center;font-size:14px}
 .placeholder button{margin-top:10px}
@@ -422,7 +430,7 @@ function renderMid() {
     </div>`;
   if (x.reviewed) h += `<div class="note-done">You reviewed this section already (green in the sheet). It is shown for reference; you can still change values.</div>`;
   if (!x.items && !x.reviewed) h += `<div class="note-info">No evidence has been prepared for this section. The current values are shown below and can be confirmed or edited.</div>`;
-  if (sec === 'Indicators') h += `<div class="note-info">Same three steps for every variable: <b>1</b> click the quote to check it in the PDF · <b>2</b> decide each <span style="background:var(--st-decide-bg);padding:0 4px;border-radius:3px">amber</span> field (Accept / Keep) · <b>3</b> click <b>✓ Row checked</b>. Finished rows fold up; click one to open it again.</div>`;
+  if (sec === 'Indicators') h += `<div class="note-info">Same three steps for every variable: <b>1</b> click <b>▦ Table row</b> (or the text quote) to check it in the PDF · <b>2</b> decide each <span style="background:var(--st-decide-bg);padding:0 4px;border-radius:3px">amber</span> field (Accept / Keep) · <b>3</b> click <b>✓ Row checked</b>. Finished rows fold up; click one to open it again.</div>`;
   const f = cur.stFilter || 'all';
   const show = u => f === 'all' || (f === 'open' ? !FINISHED.has(u.st) : u.st === f);
   let lastType = null, body = '';
@@ -492,12 +500,22 @@ function unitTag(u) {
   if (u.kind === 'newlim') return ['new ' + (u.type === 'Limitation' ? 'Lim' : 'FR'), ''];
   return ['added by you', ''];
 }
+function tableHtml(it) {
+  if (!it || it.col !== 'VAR') return '';
+  if (it.table && it.table.none) return `<div class="tnone">Not in a table row${it.table.note ? ' (' + esc(it.table.note) + ')' : ''}: the text quote below is the evidence.</div>`;
+  if (!it.table) return '<div class="tnone">No table row found for this variable.</div>';
+  const lbl = D.pdfs[it.pid] ? `p. ${D.pdfs[it.pid].labels[it.table.page]}` : '';
+  return `<div class="trow" data-tjump="${esc(it.id)}" title="Show the whole row in the PDF">▦ ${esc(it.table.label)}: this variable's row <span class="pg">→ ${lbl}</span></div>`;
+}
+const tableTarget = it => ({pid: it.pid, page: it.table.page, boxes: it.table.boxes, row: true, location: it.table.label});
 function renderUnit(u) {
   const [tag, title] = unitTag(u);
   if (FINISHED.has(u.st) && !cur.expanded.has(u.key) && u.kind !== 'manual')
     return `<div class="card st-${u.st} collapsed" data-expand="${esc(u.key)}" title="Click to open">${cardHead(u, tag, title)}<div class="sum">${esc(unitSummary(u))}</div></div>`;
   const open = `<div class="card st-${u.st}" data-card="${u.it ? esc(u.it.id) : ''}">`;
-  const ev = u.it ? (u.ev || [u.it]).map(it => quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '')).join('') : '';
+  const isVar = u.it && u.it.col === 'VAR';
+  const ev = u.it ? (isVar ? tableHtml(u.it) + (u.it.quote ? '<div class="qlbl">Text</div>' : '') : '') +
+    (u.ev || [u.it]).map(it => quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '')).join('') : '';
   const basis = u.it && u.it.basis ? `<span class="chip basis" title="Stated = the paper says it directly; Inferred = a judgement">${esc(u.it.basis)}</span>` : '';
   if (u.kind === 'ov') return open + cardHead(u, tag, title, basis) + ovBody(u) + ev + actions(u.it, {sheet:u.sheet, pid:u.pid, row:0, code:u.code, cur:curVal(u.sheet, u.pid, 0, u.code)}) + '</div>';
   if (u.kind === 'var') return open + cardHead(u, tag, title, basis) + varBody(u) + ev + varActions(u) + '</div>';
@@ -567,7 +585,7 @@ function varActions(u) {
   const pend = pendingFields(it).length, hasQuote = it && it.quote;
   const doneOn = it ? ['confirm','keepall'].includes(d.choice) : S.ok[okk];
   const steps = `<div class="steps">
-      <span class="s1 ${it && S.seen && S.seen[it.id] ? 'ok' : ''}"><span class="n">1</span>${hasQuote ? 'check the quote (click it)' : 'check the PDF'}</span><span class="arrow">→</span>
+      <span class="s1 ${it && S.seen && S.seen[it.id] ? 'ok' : ''}"><span class="n">1</span>${it && it.table && !it.table.none ? 'check the table row (click it)' : hasQuote ? 'check the quote (click it)' : 'check the PDF'}</span><span class="arrow">→</span>
       <span class="${pend ? '' : 'ok'}"><span class="n">2</span>${it && Object.values(it.suggested).some(Boolean) ? (pend ? `decide ${pend} amber field${pend > 1 ? 's' : ''}` : 'amber fields decided') : 'no suggestions'}</span><span class="arrow">→</span>
       <button data-act="rowdone" data-id="${it ? esc(it.id) : ''}" data-key="${esc(okk)}" class="go ${doneOn ? 'on' : ''}" ${pend ? 'disabled title="Decide the amber fields first"' : 'title="Every value in this row is right: green on export"'}><span class="n" style="background:#fff;color:var(--st-done)">3</span>✓ Row checked</button>
     </div>`;
@@ -670,6 +688,7 @@ function wireMid() {
     save(); renderMid(); renderSide();
   };
   const seen = (el, id) => { S.seen = S.seen || {}; if (!S.seen[id]) { S.seen[id] = 1; save(); } const s1 = el.closest('.card') && el.closest('.card').querySelector('.steps .s1'); if (s1) s1.classList.add('ok'); };
+  mid.querySelectorAll('[data-tjump]').forEach(q => q.onclick = e => { e.stopPropagation(); const it = itemById(q.dataset.tjump); PDF.jump(tableTarget(it)); focusCard(it.id); seen(q, it.id); });
   mid.querySelectorAll('[data-jump]').forEach(q => q.onclick = e => { e.stopPropagation(); const it = itemById(q.dataset.jump); PDF.jump(it); focusCard(it.id); seen(q, it.id); });
   mid.querySelectorAll('.note').forEach(n => n.onchange = () => { if (n.dataset.id) { setDec(n.dataset.id, {note: n.value}); save(); } });
   mid.querySelectorAll('[data-newval]').forEach(n => n.onchange = () => {
@@ -757,7 +776,9 @@ function wireMid() {
   });
   mid.querySelectorAll('[data-card]').forEach(c => c.addEventListener('click', e => {
     if (e.target.closest('button,input,select,textarea,a')) return;
-    const it = itemById(c.dataset.card); if (it && it.quote) { PDF.jump(it); focusCard(it.id); seen(c, it.id); }
+    const it = itemById(c.dataset.card); if (!it) return;
+    if (it.col === 'VAR' && it.table && !it.table.none) { PDF.jump(tableTarget(it)); focusCard(it.id); seen(c, it.id); }
+    else if (it.quote) { PDF.jump(it); focusCard(it.id); seen(c, it.id); }
   }));
 }
 function focusCard(id) {
@@ -770,7 +791,8 @@ function nextOpen(afterId) {   // scroll to the next card that still needs you
   const nx = us.slice(i + 1).find(u => !FINISHED.has(u.st) && u.st !== 'unsure');
   if (!nx) return;
   const c = nx.it ? $('#mid').querySelector(`[data-card="${CSS.escape(nx.it.id)}"]`) : null;
-  if (c) { c.scrollIntoView({block:'center', behavior:'smooth'}); focusCard(nx.it.id); if (nx.it.quote) PDF.jump(nx.it); }
+  if (c) { c.scrollIntoView({block:'center', behavior:'smooth'}); focusCard(nx.it.id);
+    if (nx.it.col === 'VAR' && nx.it.table && nx.it.table !== 'none') PDF.jump(tableTarget(nx.it)); else if (nx.it.quote) PDF.jump(nx.it); }
 }
 
 /* ---------- PDF viewer ---------- */
@@ -882,7 +904,7 @@ const PDF = {
     await this.render(it.page + 1);
     let top = 0;
     (it.boxes || []).forEach((b, j) => {
-      const h = document.createElement('div'); h.className = 'hl flash';
+      const h = document.createElement('div'); h.className = 'hl flash' + (it.row ? ' row' : '');
       h.style.left = (b[0]*100) + '%'; h.style.top = (b[1]*100) + '%'; h.style.width = ((b[2]-b[0])*100) + '%'; h.style.height = ((b[3]-b[1])*100) + '%';
       div.appendChild(h); if (j === 0) top = b[1];
     });
