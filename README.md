@@ -31,8 +31,9 @@ colour in the workbook) next to the PDF, with the quote it came from highlighted
    the current value, any suggested change and the reasoning. Click the quote to jump to it in
    the PDF. Then choose **Accept**, **Keep**, **✓ Correct**, **Edit…** or **Unsure**, and add a
    note if needed. Statuses: Matches, Suggest change, Decision needed, Add (new row), Remove.
-3. Click **Mark section reviewed** when you have finished a tab. On export, those cells are
-   filled green, just like your manual colouring.
+3. Every field you decide on is filled green on export, just like your manual colouring. That
+   covers Accept, Keep, ✓ Correct, Edit, ✓ Row correct, and rows you add. **Unsure** is not
+   coloured. **Mark section reviewed** colours a whole tab green.
 4. **Save progress** downloads a JSON file, and **Load progress** restores it. Progress is
    also kept in the browser automatically.
 5. **Export xlsx** writes an updated `organised_extraction.xlsx` and lists every change (with a

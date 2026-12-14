@@ -167,8 +167,9 @@ const COLNAMES = {I3:'Role',I4:'Dimension',I5:'Indicator',I6:'Definition',I7:'Me
 let WB_B64 = document.getElementById('wb64').textContent.trim();
 let WB_NAME = 'built-in copy (' + D.built + ')';
 const STORE = 'triage-v1';
-let S = {dec:{}, edits:{}, reviewed:{}, added:{}};   // dec[itemId] = {choice, fields:{col:{choice,value}}, value, note}
+let S = {dec:{}, edits:{}, reviewed:{}, added:{}, ok:{}};   // dec[itemId] = {choice, fields:{col:{choice,value}}, value, note}
 try { Object.assign(S, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e) {}
+S.ok = S.ok || {};
 const save = () => { localStorage.setItem(STORE, JSON.stringify(S)); renderProgress(); };
 let cur = {pid:null, sec:'Overview', filter:'todo', onlyOpen:false};
 
@@ -337,6 +338,7 @@ function actions(it, cell) {
   } else if (it) {
     b += `<button data-act="confirm" data-id="${esc(it.id)}" class="${d&&d.choice==='confirm'?'on':''}" title="The value is right">✓ Correct</button>`;
   }
+  if (!it) { const ck = cellKey(cell.sheet, cell.pid, cell.row, cell.code); b += `<button data-act="cellok" data-key="${esc(ck)}" class="${S.ok[ck]?'on':''}" title="The value is right (coloured green on export)">✓ Correct</button>`; }
   b += `<button data-act="editcell" data-cell="${esc(JSON.stringify(cell))}" data-id="${it ? esc(it.id) : ''}">Edit…</button>`;
   if (it) b += `<button data-act="unsure" data-id="${esc(it.id)}" class="${d&&d.choice==='unsure'?'on':''}">Unsure</button>`;
   b += `<input type="text" class="note" data-id="${it ? esc(it.id) : ''}" placeholder="Note (optional)" value="${esc(d && d.note || '')}" style="max-width:220px;${it?'':'display:none'}">`;
@@ -448,6 +450,7 @@ function renderLimitations(pid) {
                     : `<button data-act="confirm" data-id="${esc(it.id)}" class="${d.choice==='confirm'?'on':''}">✓ Correct</button>`) : ''}
           <button data-act="editcell" data-cell="${esc(JSON.stringify({sheet,pid,row:idx,code:'L5',cur:r.vals[iP]}))}" data-id="${it?esc(it.id):''}">Edit…</button>
           ${it && it.status !== 'Remove' ? `<button data-act="remove" data-id="${esc(it.id)}" class="${d.choice==='remove'?'on':''}">Remove</button>` : ''}
+          ${!it ? `<button data-act="cellok" data-key="${esc(cellKey(sheet,pid,idx,'*'))}" class="${S.ok[cellKey(sheet,pid,idx,'*')]?'on':''}" title="The point is right (coloured green on export)">✓ Correct</button>` : ''}
           ${!it ? `<button data-act="manualremove" data-key="${esc(sheet+'|'+pid+'|'+idx)}" class="${S.edits[sheet+'|'+pid+'|'+idx+'|__remove']?'on':''}">Remove</button>` : ''}
           ${it ? `<button data-act="unsure" data-id="${esc(it.id)}" class="${d.choice==='unsure'?'on':''}">Unsure</button><input type="text" class="note" data-id="${esc(it.id)}" placeholder="Note (optional)" value="${esc(d.note||'')}" style="max-width:220px">` : ''}
         </div><div class="edit" hidden></div></div>`;
@@ -550,6 +553,8 @@ function wireMid() {
       box.querySelector('[data-x=reset]').onclick = () => { delete S.edits[k]; save(); renderMid(); };
       box.querySelector('[data-x=cancel]').onclick = () => { box.hidden = true; };
       box.querySelector('.ed').focus();
+    } else if (act === 'cellok') {
+      const k = b.dataset.key; if (S.ok[k]) delete S.ok[k]; else S.ok[k] = true; save(); renderMid();
     } else if (act === 'addrow') {
       const key = b.dataset.sheet + '|' + cur.pid;
       (S.added[key] = S.added[key] || []).push(b.dataset.sheet.startsWith('Limitations') ? {L3:'Limitation', L5:''} : {I3:'',I4:'',I5:'',I6:'',I7:''});
@@ -700,7 +705,7 @@ function b64ToBuf(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0))
 function collectChanges() {
   // returns per sheet: {edits:[{pid,row,code,from,to}], removes:[{pid,row}], adds:[{pid, values}], reviewed:[pid]}
   const out = {};
-  const get = sh => out[sh] = out[sh] || {edits:[], removes:[], adds:[], reviewed:[]};
+  const get = sh => out[sh] = out[sh] || {edits:[], removes:[], adds:[], reviewed:[], greens:[]};
   for (const [k, v] of Object.entries(S.edits)) {
     const [sheet, pid, row, code] = k.split('|');
     if (code === '__remove') { if (v) get(sheet).removes.push({pid:+pid, row:+row}); continue; }
@@ -717,7 +722,28 @@ function collectChanges() {
     list.forEach(m => { if (Object.values(m).some(x => x && x !== 'Limitation')) get(sheet).adds.push({pid:+pid, values: m, src:'manual'}); });
   }
   for (const k of Object.keys(S.reviewed)) { const [sheet, pid] = k.split('|'); get(sheet).reviewed.push(+pid); }
+  // every field you made a decision on (except Unsure) is coloured green; code '*' = the whole row
+  const DONE = new Set(['accept','keep','confirm','custom','keepall']);
+  const green = (sheet, pid, row, code) => { if (row >= 0) get(sheet).greens.push({pid:+pid, row:+row, code}); };
+  for (const [k, v] of Object.entries(S.edits)) { const [sheet, pid, row, code] = k.split('|'); if (code !== '__remove') green(sheet, pid, row, code); }
+  for (const k of Object.keys(S.ok)) { const [sheet, pid, row, code] = k.split('|'); green(sheet, pid, row, code); }
+  for (const it of D.items) {
+    const d = S.dec[it.id]; if (!d || (it.key && it.key.new)) continue;
+    if (it.col === 'VAR') {
+      const row = +it.key.n - 1;
+      if (DONE.has(d.choice)) green(it.sheet, it.pid, row, '*');
+      for (const [c, f] of Object.entries(d.fields || {})) if (f && DONE.has(f.choice)) green(it.sheet, it.pid, row, c);
+    } else if (DONE.has(d.choice)) {
+      if (it.col === 'L5') {
+        const sh = D.sheets[it.sheet], iT = sh.codes.indexOf('L3'), iN = sh.codes.indexOf('L4');
+        green(it.sheet, it.pid, sh.rows.filter(r => r.pid == it.pid).findIndex(r => r.vals[iT] === it.key.type && r.vals[iN] === it.key.no), '*');
+      } else green(it.sheet, it.pid, 0, it.col);
+    }
+  }
   return out;
+}
+function paintGreen(cell) {   // clone the style first: ExcelJS shares style objects between cells
+  cell.style = Object.assign(JSON.parse(JSON.stringify(cell.style || {})), {fill: {type:'pattern', pattern:'solid', fgColor:{argb: D.reviewedFill}}});
 }
 async function exportXlsx() {
   const ch = collectChanges();
@@ -740,6 +766,14 @@ async function exportXlsx() {
       cell.value = (e.to === 'TRUE' || e.to === 'FALSE') && typeof cell.value === 'boolean' ? e.to === 'TRUE' : e.to;
       log.push([sheet, e.pid, e.code, `row ${e.row+1}`, e.from, e.to]);
     }
+    // 1b. colour every reviewed field green (original row numbers, before rows move)
+    let nGreen = 0;
+    for (const g of c.greens) {
+      const rn = paperRows(g.pid)[g.row]; if (!rn) continue;
+      const cols = g.code === '*' ? codes.map((_, i) => i).filter(i => i >= 2) : [colOf(g.code)].filter(i => i >= 2);
+      cols.forEach(ci => paintGreen(ws.getRow(rn).getCell(ci))); nGreen += cols.length ? 1 : 0;
+    }
+    if (nGreen) log.push([sheet, '', '(fields)', '', '', `${nGreen} reviewed field(s)/row(s) coloured green`]);
     // 2. removals, bottom-up
     const rem = c.removes.map(r => ({...r, rn: paperRows(r.pid)[r.row]})).filter(r => r.rn).sort((a, b) => b.rn - a.rn);
     for (const r of rem) { const before = codes.map((cd, i) => i ? txt(ws.getRow(r.rn).getCell(i).value) : '').filter(Boolean).slice(2, 5).join(' | '); ws.spliceRows(r.rn, 1); log.push([sheet, r.pid, '(row)', `row ${r.row+1}`, before, '(removed)']); }
@@ -761,13 +795,13 @@ async function exportXlsx() {
         vals[iN] = (nums.length ? Math.max(...nums) : 0) + 1;
       }
       ws.insertRow(after + 1, vals, 'i');
+      for (let ci = 2; ci < codes.length; ci++) paintGreen(ws.getRow(after + 1).getCell(ci));
       log.push([sheet, a.pid, '(new row)', a.src, '', Object.values(a.values).filter(Boolean).join(' | ')]);
     }
     // 4. colour reviewed sections green (columns B onwards), like the rows you coloured yourself
     for (const pid of c.reviewed) {
       for (const rn of paperRows(pid)) for (let ci = 2; ci < codes.length; ci++)
-        { const cell = ws.getRow(rn).getCell(ci);
-          cell.style = Object.assign(JSON.parse(JSON.stringify(cell.style || {})), {fill: {type:'pattern', pattern:'solid', fgColor:{argb: D.reviewedFill}}}); }
+        paintGreen(ws.getRow(rn).getCell(ci));
       log.push([sheet, pid, '(section)', '', '', 'marked reviewed (green)']);
     }
   }
@@ -797,7 +831,7 @@ function help() {
   <li>Each card shows the value <b>in the workbook</b>, any <b>suggested</b> value, the <b>quote</b> it comes from, and the reasoning. Click a quote to see it highlighted in the PDF.</li>
   <li>Decide: <b>Accept suggestion</b>, <b>Keep current</b>, <b>✓ Correct</b> (for values with no suggestion), <b>Edit…</b> (type your own), or <b>Unsure</b> (nothing changes; add a note). Click a choice again to undo it.</li>
   <li>New rows the extraction found (missing variables or limitations) are blue: <b>Add this row</b> or <b>Don't add</b>. You can edit them first.</li>
-  <li>When a section is done, click <b>Mark section reviewed</b>: on export its rows are coloured green, like the ones you coloured yourself.</li>
+  <li>Every field you decide on (Accept, Keep, ✓ Correct, Edit, or a row you add) is coloured green on export. <b>Unsure</b> is not. <b>Mark section reviewed</b> colours the whole section green.</li>
   <li><b>⬇ Export xlsx</b> writes a new organised_extraction.xlsx with every accepted or edited value, added and removed rows and the green colouring. A list of changes is shown and can be downloaded.</li>
   </ol>
   <p><b>Statuses</b>: <span class="chip match">Matches</span> the value agrees with the paper · <span class="chip change">Suggest change</span> · <span class="chip decide">Decision needed</span> (a judgement call; see the reasoning) · <span class="chip add">Add</span> · <span class="chip remove">Remove</span>. <span class="chip basis">Stated</span> = the paper says it directly; <span class="chip basis">Inferred</span> = a judgement.</p>
@@ -818,7 +852,7 @@ $('#fWb').onchange = async e => {
 };
 $('#btnSave').onclick = () => download(new Blob([JSON.stringify(S, null, 1)], {type:'application/json'}), `triage_progress_${new Date().toISOString().slice(0,10)}.json`);
 $('#btnLoad').onclick = () => $('#fProg').click();
-$('#fProg').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { S = Object.assign({dec:{}, edits:{}, reviewed:{}, added:{}}, JSON.parse(await f.text())); save(); renderSide(); renderMid(); toast('Progress loaded'); } catch (err) { alert('Not a progress file'); } };
+$('#fProg').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { S = Object.assign({dec:{}, edits:{}, reviewed:{}, added:{}, ok:{}}, JSON.parse(await f.text())); save(); renderSide(); renderMid(); toast('Progress loaded'); } catch (err) { alert('Not a progress file'); } };
 $('#btnExport').onclick = () => exportXlsx().catch(e => { console.error(e); alert('Export failed: ' + e.message); });
 $('#zIn').onclick = () => PDF.zoom(1.2); $('#zOut').onclick = () => PDF.zoom(1/1.2);
 $('#wbInfo').textContent = 'Exports into: ' + WB_NAME;
