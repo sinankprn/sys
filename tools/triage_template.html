@@ -174,6 +174,14 @@ table.vt tr.c-decide td{background:var(--st-decide-bg)} table.vt tr.c-decide td:
 table.vt tr.c-done td{background:var(--st-done-bg)} table.vt tr.c-done td:first-child{border-left-color:var(--st-done)}
 table.vt tr.c-wb td{background:var(--st-wb-bg)} table.vt tr.c-wb td:first-child{border-left-color:var(--st-wb)}
 table.vt td button{font-size:12px;padding:1px 8px}
+table.vt td.fe{cursor:text;position:relative}
+table.vt td.fe:hover{outline:1px dashed var(--accent,#3a7bd5);outline-offset:-2px}
+table.vt td.fe .pen{visibility:hidden;float:right;color:var(--muted);font-size:12px;margin-left:6px}
+table.vt td.fe:hover .pen{visibility:visible}
+table.vt td.fe .was{color:var(--muted);text-decoration:line-through;display:block;font-size:12px}
+table.vt td.editing{outline:2px solid var(--accent,#3a7bd5);outline-offset:-2px;cursor:auto}
+table.vt td.editing select,table.vt td.editing input,table.vt td.editing textarea{width:100%;box-sizing:border-box}
+.card.collapsed .expedit{float:right;font-size:11px;padding:0 8px;margin-left:8px}
 .steps{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
 .steps .n{display:inline-flex;width:17px;height:17px;border-radius:50%;background:#dfe5ec;color:#34404d;font-weight:700;font-size:11px;align-items:center;justify-content:center;margin-right:3px}
 .steps .ok .n{background:var(--st-done);color:#fff}
@@ -511,8 +519,8 @@ const tableTarget = it => ({pid: it.pid, page: it.table.page, boxes: it.table.bo
 function renderUnit(u) {
   const [tag, title] = unitTag(u);
   if (FINISHED.has(u.st) && !cur.expanded.has(u.key) && u.kind !== 'manual')
-    return `<div class="card st-${u.st} collapsed" data-expand="${esc(u.key)}" title="Click to open">${cardHead(u, tag, title)}<div class="sum">${esc(unitSummary(u))}</div></div>`;
-  const open = `<div class="card st-${u.st}" data-card="${u.it ? esc(u.it.id) : ''}">`;
+    return `<div class="card st-${u.st} collapsed" data-expand="${esc(u.key)}" title="Click to open">${cardHead(u, tag, title)}<div class="sum"><button class="expedit" data-expedit="${esc(u.key)}" title="Open and edit">✎ Edit</button>${esc(unitSummary(u))}</div></div>`;
+  const open = `<div class="card st-${u.st}" data-card="${u.it ? esc(u.it.id) : ''}" data-ukey="${esc(u.key)}">`;
   const isVar = u.it && u.it.col === 'VAR';
   const ev = u.it ? (isVar ? tableHtml(u.it) + (u.it.quote ? '<div class="qlbl">Text</div>' : '') : '') +
     (u.ev || [u.it]).map(it => quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '')).join('') : '';
@@ -558,16 +566,17 @@ function varBody(u) {
   function varTable(u, withSug) {
     const anySug = withSug && it && VAR_CODES.some(c => it.suggested[c] && it.suggested[c] !== u.r.vals[colIdx(u.sheet, c)]);
     let h = `<table class="vt">${anySug ? '<colgroup><col style="width:84px"><col><col></colgroup>' : '<colgroup><col style="width:84px"><col><col style="width:28%"></colgroup>'}
-      <tr><th></th><th>In workbook</th><th>${anySug ? 'Suggested' : ''}</th></tr>`;
+      <tr><th></th><th>In workbook <span style="font-weight:400">(click a value to edit)</span></th><th>${anySug ? 'Suggested' : ''}</th></tr>`;
     for (const code of VAR_CODES) {
       const cv = u.r.vals[colIdx(u.sheet, code)], k = cellKey(u.sheet, u.pid, u.idx, code), edited = k in S.edits;
       const sug = withSug && it && it.suggested[code] && it.suggested[code] !== cv ? it.suggested[code] : '';
       const fc = (fd[code] || {}).choice;
       const cls = fc || edited ? 'c-done' : sug && !d.choice ? 'c-decide' : wbCell(u.sheet, u.pid, u.idx, code) ? 'c-wb' : '';
-      const your = edited ? `<div><b>→ ${shownVal(S.edits[k])}</b></div>` : '';
-      h += `<tr class="${cls}"><td>${COLNAMES[code]}</td><td class="val ${edited ? 'old' : ''}">${shownVal(cv)}</td>`;
-      if (anySug) h += `<td class="val">${sug ? esc(sug) : '<span class="empty">–</span>'}${fc === 'custom' ? your : ''}${sug ? `<div style="margin-top:3px"><button data-act="faccept" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='accept'?'on':''}">Accept</button> <button data-act="fkeep" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='keep'?'on':''}">Keep</button></div>` : ''}</td>`;
-      else h += `<td>${your}</td>`;
+      const fe = esc(JSON.stringify({sheet:u.sheet, pid:u.pid, row:u.idx, code, id: it ? it.id : ''}));
+      const shown = edited ? `<span class="was">${shownVal(cv)}</span><b>${shownVal(S.edits[k])}</b>` : shownVal(cv);
+      h += `<tr class="${cls}"><td>${COLNAMES[code]}</td><td class="val fe" data-fedit="${fe}" title="Click to edit">${shown}<span class="pen">✎ edit</span></td>`;
+      if (anySug) h += `<td class="val">${sug ? esc(sug) : '<span class="empty">–</span>'}${sug ? `<div style="margin-top:3px"><button data-act="faccept" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='accept'?'on':''}">Accept</button> <button data-act="fkeep" data-id="${esc(it.id)}" data-col="${code}" class="${fc==='keep'?'on':''}">Keep</button></div>` : ''}</td>`;
+      else h += '<td></td>';
       h += '</tr>';
     }
     return h + '</table>';
@@ -647,12 +656,35 @@ function limActions(u) {
 }
 function fieldInput(code, v, attrs) {
   const opt = D.options[code];
-  if (opt) return `<select ${attrs}>${['', ...opt].map(o => `<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}${v && !opt.includes(v) ? `<option selected>${esc(v)}</option>` : ''}</select>`;
+  if (opt) return `<select ${attrs}>${['', ...opt].map(o => `<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}${v && !opt.includes(v) ? `<option selected>${esc(v)}</option>` : ''}<option value="__other">Other (type your own)…</option></select>`;
   if (code === 'I6' || code === 'L5' || code === 'L6') return `<textarea ${attrs} rows="2">${esc(v)}</textarea>`;
   return `<input type="text" ${attrs} value="${esc(v)}">`;
 }
 
 /* ---------- interactions ---------- */
+function setVarField(c, code, v, it, d) {   // one Indicators field: export value + per-field decision
+  const k = cellKey(c.sheet, c.pid, c.row, code), cv = curVal(c.sheet, c.pid, c.row, code);
+  if (v === cv) delete S.edits[k]; else S.edits[k] = v;
+  if (!it) return;
+  d.fields = d.fields || {};
+  if (it.suggested[code]) d.fields[code] = {choice: v === cv ? 'keep' : v === it.suggested[code] ? 'accept' : 'custom'};
+  else if (v !== cv) d.fields[code] = {choice:'custom'};
+  else delete d.fields[code];
+}
+// "Other (type your own)…" in any dropdown: ask for the text and add it as an option
+document.addEventListener('change', e => {
+  const sel = e.target;
+  if (sel.tagName !== 'SELECT' || sel.value !== '__other') return;
+  e.stopImmediatePropagation();
+  const prev = sel.dataset.prev || '';
+  const v = (prompt('Type the value:', prev) || '').trim();
+  if (!v) { sel.value = prev; return; }
+  let o = [...sel.options].find(o => o.value === v);
+  if (!o) { o = new Option(v, v); sel.insertBefore(o, sel.querySelector('option[value="__other"]')); }
+  sel.value = v; sel.dataset.prev = v;
+  sel.dispatchEvent(new Event('change'));
+}, true);
+document.addEventListener('focusin', e => { if (e.target.tagName === 'SELECT') e.target.dataset.prev = e.target.value; });
 const itemById = id => D.items.find(i => i.id === id);
 function setDec(id, patch) { S.dec[id] = Object.assign(S.dec[id] || {}, patch); }
 function applyItemEdit(it, choice) {
@@ -677,6 +709,33 @@ function wireMid() {
   mid.querySelectorAll('.tab').forEach(b => b.onclick = () => { cur.sec = b.dataset.sec; cur.expanded = new Set(); renderMid(); });
   mid.querySelectorAll('[data-stf]').forEach(b => b.onclick = () => { cur.stFilter = b.dataset.stf === 'all' ? null : b.dataset.stf; renderMid(); });
   mid.querySelectorAll('[data-expand]').forEach(c => c.onclick = () => { cur.expanded.add(c.dataset.expand); renderMid(); });
+  mid.querySelectorAll('[data-expedit]').forEach(b => b.onclick = e => {
+    e.stopPropagation(); const key = b.dataset.expedit; cur.expanded.add(key); renderMid();
+    const card = $('#mid').querySelector(`[data-ukey="${CSS.escape(key)}"]`); if (!card) return;
+    card.scrollIntoView({block:'nearest'});
+    const eb = card.querySelector('[data-act=editrow],[data-act=editcell]'); if (eb) eb.click();
+  });
+  mid.querySelectorAll('[data-fedit]').forEach(td => td.onclick = e => {
+    if (td.classList.contains('editing')) return;
+    e.stopPropagation();
+    const c = JSON.parse(td.dataset.fedit), it = c.id ? itemById(c.id) : null;
+    td.classList.add('editing');
+    td.innerHTML = fieldInput(c.code, finalVal(c.sheet, c.pid, c.row, c.code), 'class="fin"') +
+      '<div style="margin-top:4px"><button class="primary" data-x="ok">Save</button> <button data-x="cancel">Cancel</button></div>';
+    const inp = td.querySelector('.fin'); inp.focus();
+    const done = () => {
+      const d = it ? S.dec[it.id] || {} : {};
+      setVarField(c, c.code, inp.value, it, d);
+      if (it) S.dec[it.id] = d;
+      save(); renderMid(); renderSide();
+    };
+    td.querySelector('[data-x=ok]').onclick = ev => { ev.stopPropagation(); done(); };
+    td.querySelector('[data-x=cancel]').onclick = ev => { ev.stopPropagation(); renderMid(); };
+    inp.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' && (inp.tagName !== 'TEXTAREA' || ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); done(); }
+      if (ev.key === 'Escape') { ev.stopPropagation(); renderMid(); }
+    });
+  });
   mid.querySelectorAll('[data-collapse]').forEach(b => b.onclick = e => { e.stopPropagation(); cur.expanded.delete(b.dataset.collapse); renderMid(); });
   const mr = $('#markRev'); if (mr) mr.onclick = () => {
     const k = `${sheetName(cur.pid, cur.sec)}|${cur.pid}`;
@@ -750,13 +809,8 @@ function wireMid() {
       box.innerHTML = '<table class="vt">' + VAR_CODES.map(code => `<tr><td>${COLNAMES[code]}</td><td>${fieldInput(code, finalVal(c.sheet, c.pid, c.row, code), `class="ed" data-code="${code}"`)}</td></tr>`).join('') + '</table>' +
         `<div class="acts"><button class="primary" data-x="ok">Save row (marks it checked)</button><button data-x="cancel">Cancel</button></div>`;
       box.querySelector('[data-x=ok]').onclick = () => {
-        const d = id ? S.dec[id] || {} : {}; d.fields = d.fields || {};
-        box.querySelectorAll('.ed').forEach(n => {
-          const code = n.dataset.code, k = cellKey(c.sheet, c.pid, c.row, code), cv = curVal(c.sheet, c.pid, c.row, code), v = n.value;
-          if (v === cv) delete S.edits[k]; else S.edits[k] = v;
-          if (it && it.suggested[code]) d.fields[code] = {choice: v === cv ? 'keep' : v === it.suggested[code] ? 'accept' : 'custom'};
-          else if (v !== cv && it) d.fields[code] = {choice:'custom'};
-        });
+        const d = id ? S.dec[id] || {} : {};
+        box.querySelectorAll('.ed').forEach(n => setVarField(c, n.dataset.code, n.value, it, d));
         if (id) { d.choice = 'confirm'; S.dec[id] = d; } else S.ok[cellKey(c.sheet, c.pid, c.row, '*')] = true;
         save(); renderMid(); renderSide();
       };
@@ -1057,7 +1111,7 @@ function help() {
     <span class="pill st-remove">Will be removed</span>. Finished cards fold up; click one to open it. Use the coloured buttons above the cards to show only one kind.</li>
   <li>Each card shows the value <b>in the workbook</b>, any <b>suggested</b> value, the <b>quote</b> it comes from, and the reasoning. Click a quote to see it highlighted in the PDF.</li>
   <li><b>Overview and Limitations</b>: <b>Accept suggestion</b>, <b>Keep current</b>, <b>✓ Correct</b>, <b>Edit…</b> or <b>Unsure</b>. Click a choice again to undo it.</li>
-  <li><b>Indicators</b>: the same three steps for every variable. <b>1</b> check the quote · <b>2</b> decide each amber field (<b>Accept</b> / <b>Keep</b>), or <b>Accept all suggestions</b> · <b>3</b> <b>✓ Row checked</b>. <b>Edit row…</b> changes any field and marks the row checked. <b>Remove row</b> deletes it on export.</li>
+  <li><b>Indicators</b>: the same three steps for every variable. <b>1</b> check the table row (or the quote) · <b>2</b> decide each amber field (<b>Accept</b> / <b>Keep</b>), or <b>Accept all suggestions</b> · <b>3</b> <b>✓ Row checked</b>. To change a value, <b>click it</b> in the "In workbook" column (Enter saves); <b>Edit row…</b> edits all five fields at once and marks the row checked. Dropdowns have <b>Other (type your own)…</b> for values outside the codebook list. Folded (finished) cards have a <b>✎ Edit</b> button. <b>Remove row</b> deletes it on export.</li>
   <li>Every field you decide on is coloured green on export, as are rows you add. <b>Unsure</b> is not. <b>Mark section reviewed</b> colours the whole section green.</li>
   <li><b>⬇ Export xlsx</b> writes a new organised_extraction.xlsx with every accepted or edited value, added and removed rows and the green colouring. A list of changes is shown and can be downloaded.</li>
   </ol>

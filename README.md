@@ -36,7 +36,9 @@ colour in the workbook) next to the PDF, with the quote it came from highlighted
    - **Overview / Limitations**: **Accept**, **Keep**, **✓ Correct**, **Edit…** or **Unsure**.
    - **Indicators** (the same three steps for every variable): **1** check the table row,
      **2** decide each amber field (Accept / Keep, or *Accept all suggestions*),
-     **3** **✓ Row checked**. *Edit row…* changes any field and marks the row checked.
+     **3** **✓ Row checked**. To change a value, click it in the "In workbook" column (Enter saves). *Edit row…* edits all
+     five fields at once and marks the row checked. Dropdowns have *Other (type your own)…*,
+     and folded cards have a **✎ Edit** button.
      Each card links to two pieces of evidence. **▦ Table N: this variable's row** outlines the
      variable's whole row in blue, including its definition and descriptives. **Text** is the
      quote from the body text. If a variable has no row of its own (for example the table is
