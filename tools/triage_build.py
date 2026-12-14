@@ -78,22 +78,40 @@ def s(v) -> str:
 
 
 def read_workbook():
+    """Rows with their values and, per cell, whether it is coloured (= reviewed by you).
+    A section is 'all' reviewed when every relevant cell of the paper is coloured
+    (Overview: every field; Indicators: I3-I7 of every row; Limitations: L5 of every row), else 'part'."""
     wb = openpyxl.load_workbook(WB)
     sheets, reviewed, papers = {}, {}, {}
     for ws in wb:
         head = [s(c.value) for c in ws[1]]
         codes = [h.split(" ")[0] for h in head]
-        rows = []
+        if ws.title.startswith("Overview"):
+            rel = [i for i, c in enumerate(codes) if i >= 1]
+        elif ws.title.startswith("Indicators"):
+            rel = [codes.index(c) for c in ("I3", "I4", "I5", "I6", "I7")]
+        else:
+            rel = [codes.index("L5")]
+        rows, cells = [], {}
         for r in range(2, ws.max_row + 1):
             vals = [s(ws.cell(r, c).value) for c in range(1, ws.max_column + 1)]
             if not vals[0]:
                 continue
             pid = int(float(vals[0]))
-            coloured = any(ws.cell(r, c).fill is not None and ws.cell(r, c).fill.fill_type
-                           for c in range(2, ws.max_column + 1))
-            rows.append({"pid": pid, "vals": vals, "coloured": bool(coloured)})
-            if coloured:
-                reviewed[f"{ws.title}|{pid}"] = True
+            fill = [bool(ws.cell(r, c).fill is not None and ws.cell(r, c).fill.fill_type) for c in range(1, ws.max_column + 1)]
+            fill[0] = False
+            if ws.title.startswith("Overview"):
+                n_done, n_tot = sum(fill[i] for i in rel), len(rel)
+                rev = n_done == n_tot
+            else:   # a row counts as reviewed when all its fields are coloured, or its reference cell (your row colouring)
+                rev = fill[1] or all(fill[i] for i in rel)
+                n_done, n_tot = int(rev), 1
+            rows.append({"pid": pid, "vals": vals, "fill": fill, "rev": bool(rev), "coloured": any(fill)})
+            done, tot = cells.get(pid, (0, 0))
+            cells[pid] = (done + n_done, tot + n_tot)
+        for pid, (done, tot) in cells.items():
+            if done or any(r["coloured"] for r in rows if r["pid"] == pid):
+                reviewed[f"{ws.title}|{pid}"] = "all" if done == tot else "part"
         sheets[ws.title] = {"head": head, "codes": codes, "rows": rows}
         if ws.title.startswith("Overview"):
             g = ws.title[10:-1]
@@ -254,7 +272,7 @@ def main():
     items = reconcile(sheets, items, problems)
     has_evidence = sorted({i["pid"] for i in items})
     data = {"sheets": sheets, "reviewed": reviewed, "papers": papers, "items": items, "pdfs": pdfs,
-            "options": OPTIONS, "multi": MULTI, "withEvidence": has_evidence, "reviewedFill": REVIEWED,
+            "wbHash": hashlib.sha256(open(WB, "rb").read()).hexdigest()[:16], "options": OPTIONS, "multi": MULTI, "withEvidence": has_evidence, "reviewedFill": REVIEWED,
             "built": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")}
     wb64 = base64.b64encode(WB.read_bytes()).decode()
 

@@ -27,10 +27,15 @@ colour in the workbook) next to the PDF, with the quote it came from highlighted
 1. Open `triage.html` in a browser (works offline). Click **Choose PDF folder** and select the
    folder with `paper_01.pdf` … `paper_30.pdf`. Files are matched by name, checksum or title,
    and never leave your computer.
-2. Pick a paper and work through the Overview, Indicators and Limitations tabs. Each card shows
-   the current value, any suggested change and the reasoning. Click the quote to jump to it in
-   the PDF. Then choose **Accept**, **Keep**, **✓ Correct**, **Edit…** or **Unsure**, and add a
-   note if needed. Statuses: Matches, Suggest change, Decision needed, Add (new row), Remove.
+2. Pick a paper and work through the Overview, Indicators and Limitations tabs. Each badge
+   shows **finished / total**, and each card is coloured by state: amber = to decide,
+   blue = new row, white = to check, purple = unsure, green = done (or already green in
+   the sheet), red = will be removed. Finished cards fold up. Click a quote to see it in the
+   PDF.
+   - **Overview / Limitations**: **Accept**, **Keep**, **✓ Correct**, **Edit…** or **Unsure**.
+   - **Indicators** (the same three steps for every variable): **1** check the quote,
+     **2** decide each amber field (Accept / Keep, or *Accept all suggestions*),
+     **3** **✓ Row checked**. *Edit row…* changes any field and marks the row checked.
 3. Every field you decide on is filled green on export, just like your manual colouring. That
    covers Accept, Keep, ✓ Correct, Edit, ✓ Row correct, and rows you add. **Unsure** is not
    coloured. **Mark section reviewed** colours a whole tab green.
