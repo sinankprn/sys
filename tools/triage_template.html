@@ -334,6 +334,7 @@ function units(pid, sec) {
         if (S.edits[rmKey(idx)] || d.choice === 'remove') st = 'remove';
         else if (d.choice === 'unsure') st = 'unsure';
         else if (DONE_CH.has(d.choice) || k in S.edits || S.ok[cellKey(sheet,pid,idx,'*')]) st = 'done';
+        else if (it && it.status === 'Remove') st = 'decide';   // removal flagged under the section-only rule: ask even if green
         else if (r.rev) st = 'wb';
         else if (it && ((it.suggested && needsDecision(it)) || it.status === 'Remove')) st = 'decide';
         else st = 'check';
@@ -359,7 +360,7 @@ function paperStats(pid) {
     const finished = u.filter(x => FINISHED.has(x.st)).length;
     out[sec] = {reviewed: wasReviewed(pid, sec), marked: markedReviewed(pid, sec), items: itemsOf(pid, sec).length,
                 total: u.length, finished, n, decide: n.decide + n.add, open: n.decide + n.add + n.check};
-    out[sec].complete = out[sec].reviewed || out[sec].marked || finished === u.length;   // every unit finished
+    out[sec].complete = (out[sec].reviewed || out[sec].marked || finished === u.length) && !n.decide;   // every unit finished, nothing left to decide
   }
   return out;
 }
