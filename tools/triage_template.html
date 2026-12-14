@@ -745,7 +745,12 @@ async function exportXlsx() {
     for (const r of rem) { const before = codes.map((cd, i) => i ? txt(ws.getRow(r.rn).getCell(i).value) : '').filter(Boolean).slice(2, 5).join(' | '); ws.spliceRows(r.rn, 1); log.push([sheet, r.pid, '(row)', `row ${r.row+1}`, before, '(removed)']); }
     // 3. additions: after the paper's last row
     for (const a of c.adds) {
-      const rows = paperRows(a.pid); const after = rows.length ? rows[rows.length - 1] : ws.rowCount;
+      const rows = paperRows(a.pid);
+      let after = rows.length ? rows[rows.length - 1] : ws.rowCount;
+      if (sheet.startsWith('Limitations')) {   // keep new points next to the same type (Limitation / Future research)
+        const same = rows.filter(r => txt(ws.getRow(r).getCell(colOf('L3')).value) === a.values.L3);
+        if (same.length) after = same[same.length - 1];
+      }
       const ref = rows.length ? ws.getRow(rows[0]).getCell(2).value : P[a.pid].ref;
       const vals = [];
       vals[1] = a.pid; vals[2] = ref;
