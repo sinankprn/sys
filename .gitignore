@@ -6,3 +6,6 @@ __pycache__/
 # Papers are copyrighted and this repo is public: keep PDFs local only
 papers/*.pdf
 highlighted/*.pdf
+
+# generated triage tool (rebuild with tools/triage_build.py)
+triage/*.html

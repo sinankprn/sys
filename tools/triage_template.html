@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Extraction triage: organisational capacity review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#1d232b; --muted:#5f6b7a; --line:#dde2e8;
+  --accent:#2f5fb3; --done:#92d050; --done-ink:#2e5a0e; --warn:#b66a00; --bad:#b3261e;
+  --chg:#fff4d6; --chg-line:#e8c766; --dec:#fde3e1; --dec-line:#e7a29c; --add:#e3f1ff; --add-line:#8fb8e6;
+  --ok:#e7f5df; --ok-line:#a9d38e;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;color:var(--ink)}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],textarea,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%;background:#fff}
+textarea{resize:vertical;min-height:2.4em}
+header{display:flex;gap:10px;align-items:center;padding:8px 14px;background:#1f2d3d;color:#fff;flex-wrap:wrap}
+header h1{font-size:15px;margin:0 12px 0 0;font-weight:600}
+header .grow{flex:1}
+header button{background:#2c3e52;color:#fff;border-color:#3d536b}
+header button.primary{background:#4a8f2a;border-color:#4a8f2a}
+header .stat{font-size:12px;color:#c8d3df}
+main{flex:1;display:grid;grid-template-columns:250px minmax(420px,1fr) minmax(380px,46%);min-height:0}
+#side{border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
+#side .filter{padding:8px;border-bottom:1px solid var(--line);display:flex;gap:4px;flex-wrap:wrap;position:sticky;top:0;background:#fff;z-index:1}
+#side .filter button{font-size:12px;padding:2px 7px}
+.paper{padding:7px 10px;border-bottom:1px solid #eef1f4;cursor:pointer}
+.paper:hover{background:#f1f5fb}
+.paper.sel{background:#e4ecf8;border-left:3px solid var(--accent);padding-left:7px}
+.paper .ref{font-weight:600;font-size:13px}
+.paper .meta{font-size:11px;color:var(--muted)}
+.badges{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap}
+.b{font-size:10.5px;border-radius:9px;padding:0 6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.b.done{background:var(--done);border-color:var(--done);color:#173a00}
+.b.open{background:var(--chg);border-color:var(--chg-line);color:#6b4b00}
+.b.clear{background:var(--ok);border-color:var(--ok-line);color:var(--done-ink)}
+.b.none{background:#f1f1f1}
+#mid{overflow:auto;padding:0 0 40px}
+#mid .top{position:sticky;top:0;background:var(--bg);z-index:2;padding:10px 14px 0;border-bottom:1px solid var(--line)}
+#mid h2{margin:0 0 2px;font-size:17px}
+#mid .sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+.tabs{display:flex;gap:2px}
+.tab{border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;background:#eef1f5;padding:5px 12px;font-size:13px}
+.tab.on{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
+.secbar{display:flex;gap:8px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0}
+.secbar .grow{flex:1}
+.secbar label{font-size:12.5px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.note-done{background:#eef8e6;border:1px solid var(--ok-line);color:var(--done-ink);padding:6px 10px;border-radius:6px;margin:10px 14px;font-size:13px}
+.note-info{background:#eef3fb;border:1px solid #c5d5ee;color:#24456f;padding:6px 10px;border-radius:6px;margin:10px 14px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;margin:10px 14px;padding:9px 11px}
+.card.s-change{border-left-color:var(--chg-line)}
+.card.s-decide{border-left-color:var(--dec-line)}
+.card.s-add{border-left-color:var(--add-line)}
+.card.s-remove{border-left-color:var(--bad)}
+.card.s-match{border-left-color:var(--ok-line)}
+.card.decided{opacity:.72}
+.card.focus{box-shadow:0 0 0 2px var(--accent)}
+.card .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card .tag{font:600 11.5px ui-monospace,Menlo,Consolas,monospace;background:#eef1f5;border-radius:4px;padding:1px 5px}
+.card .fld{font-weight:600}
+.chip{font-size:11px;border-radius:9px;padding:0 7px;border:1px solid}
+.chip.change{background:var(--chg);border-color:var(--chg-line)}
+.chip.decide{background:var(--dec);border-color:var(--dec-line)}
+.chip.add{background:var(--add);border-color:var(--add-line)}
+.chip.remove{background:#fbe4e2;border-color:var(--bad);color:var(--bad)}
+.chip.match{background:var(--ok);border-color:var(--ok-line)}
+.chip.basis{background:#f3f0fa;border-color:#cdbfe9;color:#4a3a78}
+.chip.your{background:#1f2d3d;border-color:#1f2d3d;color:#fff}
+.grid2{display:grid;grid-template-columns:92px 1fr;gap:3px 10px;margin:6px 0;font-size:13.5px}
+.grid2 .k{color:var(--muted);font-size:12px;padding-top:1px}
+.val{white-space:pre-wrap;word-break:break-word}
+.val.old{text-decoration:line-through;color:#8a4b45}
+.val.new{background:#fff9e2;border-radius:3px}
+.empty{color:#a0a8b3;font-style:italic}
+.quote{border-left:3px solid #c9d2de;padding:3px 9px;margin:6px 0;color:#2d3a49;background:#f7f9fb;cursor:pointer;font-size:13px;border-radius:0 4px 4px 0}
+.quote:hover{border-left-color:var(--accent);background:#eef3fb}
+.quote .pg{font-size:11px;color:var(--accent);font-weight:600;margin-left:6px;white-space:nowrap}
+.quote .nf{font-size:11px;color:var(--warn);margin-left:6px}
+.reason{font-size:12.5px;color:#46525f;margin:4px 0}
+.acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.acts button{font-size:12.5px;padding:3px 9px}
+.acts .yours{font-size:12px;color:var(--muted);margin-left:4px}
+.edit{margin-top:6px}
+.fieldrow{display:grid;grid-template-columns:118px 1fr;gap:6px;align-items:start;margin:5px 0}
+.fieldrow .k{font-size:12px;color:var(--muted);padding-top:5px}
+.fieldrow .cur{font-size:13px}
+.fieldrow .sug{font-size:13px;background:#fff9e2;border-radius:3px;padding:0 3px}
+.fieldrow .acts{margin-top:2px}
+.small{font-size:12px;color:var(--muted)}
+table.cells{width:calc(100% - 28px);margin:10px 14px;border-collapse:collapse;background:#fff;font-size:13px}
+table.cells td,table.cells th{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}
+table.cells th{background:#f1f4f8;font-weight:600;font-size:12px}
+#pdf{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#525a63}
+#pdf .bar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#3b434c;color:#fff;font-size:12.5px}
+#pdf .bar button{background:#4b555f;color:#fff;border-color:#5b6670;padding:2px 8px}
+#pdf .bar .grow{flex:1}
+#pages{flex:1;overflow:auto;padding:10px;position:relative}
+.pg{position:relative;margin:0 auto 12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pg canvas{display:block;width:100%;height:auto}
+.pg .lbl{position:absolute;top:-1px;left:-1px;background:#3b434c;color:#fff;font-size:10.5px;padding:0 5px;border-radius:0 0 4px 0}
+.hl{position:absolute;background:rgba(255,213,0,.38);outline:1px solid rgba(200,150,0,.7);mix-blend-mode:multiply;pointer-events:none}
+.hl.flash{animation:fl 1.6s ease-out 1}
+@keyframes fl{0%{background:rgba(255,120,0,.75)}100%{background:rgba(255,213,0,.38)}}
+.placeholder{color:#e4e8ec;padding:40px 24px;text-align:center;font-size:14px}
+.placeholder button{margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(15,20,28,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:10px;max-width:760px;width:92%;max-height:86vh;overflow:auto;padding:18px 20px}
+.modal h3{margin:0 0 8px}
+.modal table{border-collapse:collapse;width:100%;font-size:13px}
+.modal td,.modal th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.kbd{font:11px ui-monospace,monospace;border:1px solid #c5ccd5;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:8px 14px;border-radius:8px;z-index:60;display:none;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Extraction triage</h1>
+  <button id="btnPdf" title="Choose the folder (or files) with the paper PDFs. Stored in this browser after the first time.">📂 PDFs</button>
+  <button id="btnWb" title="Use a different copy of organised_extraction.xlsx than the one built into this file">Load workbook…</button>
+  <span class="stat" id="wbInfo"></span>
+  <span class="grow"></span>
+  <span class="stat" id="progress"></span>
+  <button id="btnHelp">Help</button>
+  <button id="btnSave" title="Save your decisions to a file (backup or to continue on another computer)">Save progress</button>
+  <button id="btnLoad" title="Load a progress file saved earlier">Load progress</button>
+  <button id="btnExport" class="primary" title="Download organised_extraction.xlsx with your decisions applied">⬇ Export xlsx</button>
+  <input type="file" id="fPdf" multiple accept="application/pdf" webkitdirectory hidden>
+  <input type="file" id="fPdfFiles" multiple accept="application/pdf" hidden>
+  <input type="file" id="fWb" accept=".xlsx" hidden>
+  <input type="file" id="fProg" accept=".json" hidden>
+</header>
+<main>
+  <nav id="side"></nav>
+  <section id="mid"></section>
+  <section id="pdf">
+    <div class="bar"><span id="pdfName">No PDF</span><span class="grow"></span>
+      <button id="zOut">−</button><span id="zLbl">100%</span><button id="zIn">+</button></div>
+    <div id="pages"></div>
+  </section>
+</main>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>/*__EXCELJS__*/</script>
+<script id="wb64" type="text/plain">__WORKBOOK_B64__</script>
+<script id="pdfjs" type="text/plain">/*__PDFJS__*/</script>
+<script id="pdfworker" type="text/plain">__PDFJS_WORKER_B64__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SECTIONS = ['Overview','Indicators','Limitations'];
+const STATUS = {'Matches':'match','Suggest change':'change','Decision needed':'decide','Add':'add','Remove':'remove'};
+const COLNAMES = {I3:'Role',I4:'Dimension',I5:'Indicator',I6:'Definition',I7:'Measure type'};
+
+/* ---------- state ---------- */
+let WB_B64 = document.getElementById('wb64').textContent.trim();
+let WB_NAME = 'built-in copy (' + D.built + ')';
+const STORE = 'triage-v1';
+let S = {dec:{}, edits:{}, reviewed:{}, added:{}};   // dec[itemId] = {choice, fields:{col:{choice,value}}, value, note}
+try { Object.assign(S, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e) {}
+const save = () => { localStorage.setItem(STORE, JSON.stringify(S)); renderProgress(); };
+let cur = {pid:null, sec:'Overview', filter:'todo', onlyOpen:false};
+
+/* ---------- data helpers ---------- */
+const P = D.papers;
+const sheetName = (pid, sec) => `${sec} (${P[pid].group})`;
+const rowsOf = (pid, sec) => { const sh = D.sheets[sheetName(pid, sec)]; return sh ? sh.rows.filter(r => r.pid == pid) : null; };
+const colIdx = (sheet, code) => D.sheets[sheet].codes.indexOf(code);
+const itemsOf = (pid, sec) => D.items.filter(i => i.pid == pid && i.sheet === sheetName(pid, sec));
+const wasReviewed = (pid, sec) => !!D.reviewed[`${sheetName(pid, sec)}|${pid}`];
+const markedReviewed = (pid, sec) => !!S.reviewed[`${sheetName(pid, sec)}|${pid}`];
+const needsDecision = it => it.status !== 'Matches';
+function itemOpen(it) {
+  const d = S.dec[it.id];
+  if (it.col === 'VAR') {
+    const f = d && d.fields || {};
+    if (it.status === 'Add' || it.status === 'Remove') return !(d && d.choice);
+    const cols = Object.keys(it.suggested).filter(c => it.suggested[c]);
+    if (!cols.length) return !(d && d.choice);
+    return cols.some(c => !(f[c] && f[c].choice) && !(d && d.choice === 'keepall'));
+  }
+  return !(d && d.choice);
+}
+function paperStats(pid) {
+  const out = {};
+  for (const sec of SECTIONS) {
+    const rows = rowsOf(pid, sec);
+    if (rows === null) continue;
+    const its = itemsOf(pid, sec);
+    out[sec] = {reviewed: wasReviewed(pid, sec), marked: markedReviewed(pid, sec), items: its.length,
+                open: its.filter(itemOpen).length, decide: its.filter(i => needsDecision(i) && itemOpen(i)).length};
+  }
+  return out;
+}
+
+/* ---------- sidebar ---------- */
+function renderSide() {
+  const f = cur.filter;
+  let h = `<div class="filter">
+    ${['todo','all','done'].map(k => `<button class="${f===k?'on':''}" data-f="${k}">${{todo:'To review',all:'All',done:'Reviewed'}[k]}</button>`).join('')}
+  </div>`;
+  const ids = Object.keys(P).map(Number).sort((a,b) => a-b);
+  for (const pid of ids) {
+    const st = paperStats(pid);
+    const allDone = Object.values(st).every(x => x.reviewed || x.marked);
+    if (f === 'todo' && allDone) continue;
+    if (f === 'done' && !Object.values(st).some(x => x.reviewed || x.marked)) continue;
+    const badges = Object.entries(st).map(([sec, x]) => {
+      const short = sec.slice(0,3);
+      if (x.reviewed) return `<span class="b done" title="${sec}: coloured in the workbook (reviewed earlier)">${short} ✓</span>`;
+      if (x.marked) return `<span class="b done" title="${sec}: marked reviewed here">${short} ✓</span>`;
+      if (!x.items) return `<span class="b none" title="${sec}: no evidence prepared yet">${short} –</span>`;
+      if (x.decide) return `<span class="b open" title="${sec}: ${x.decide} suggestion(s) to decide, ${x.open} open in total">${short} ${x.decide}</span>`;
+      return `<span class="b clear" title="${sec}: no suggestions left; ${x.open} value(s) not yet confirmed">${short} ${x.open ? '·'+x.open : '✓?'}</span>`;
+    }).join('');
+    h += `<div class="paper ${cur.pid===pid?'sel':''}" data-pid="${pid}">
+      <div class="ref">${pid}. ${esc(P[pid].ref)}</div>
+      <div class="meta">${esc(P[pid].group)}${D.pdfs[pid] ? '' : ' · no PDF at build'}${PDF.files[pid] ? ' · 📄' : ''}</div>
+      <div class="badges">${badges}</div></div>`;
+  }
+  $('#side').innerHTML = h;
+  $('#side').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { cur.filter = b.dataset.f; renderSide(); });
+  $('#side').querySelectorAll('.paper').forEach(el => el.onclick = () => selectPaper(+el.dataset.pid));
+}
+
+function renderProgress() {
+  let open = 0, decide = 0;
+  for (const pid in P) for (const [sec, x] of Object.entries(paperStats(+pid))) if (!x.reviewed && !x.marked) { open += x.open; decide += x.decide; }
+  $('#progress').textContent = `${decide} suggestions to decide · ${open} open items`;
+}
+
+/* ---------- middle panel ---------- */
+function selectPaper(pid) {
+  cur.pid = pid;
+  const st = paperStats(pid);
+  if (!st[cur.sec]) cur.sec = 'Overview';
+  renderSide(); renderMid(); PDF.show(pid);
+}
+
+function renderMid() {
+  const pid = cur.pid;
+  if (pid == null) {
+    $('#mid').innerHTML = `<div class="note-info" style="margin-top:20px">Pick a paper on the left. Papers coloured in the workbook are already reviewed and hidden under <b>To review</b>.<br><br>
+      First time? Click <b>📂 PDFs</b> and choose the folder with the papers, so quotes can be shown in the PDF. Then see <b>Help</b>.</div>`;
+    return;
+  }
+  const p = P[pid], st = paperStats(pid);
+  let h = `<div class="top"><h2>${pid}. ${esc(p.ref)}</h2>
+    <div class="sub">${esc(p.title || '')}${p.doi ? ` · <a href="${esc(p.doi)}" target="_blank" rel="noopener">${esc(p.doi.replace('https://doi.org/',''))}</a>` : ''}</div>
+    <div class="tabs">${Object.keys(st).map(sec => `<button class="tab ${cur.sec===sec?'on':''}" data-sec="${sec}">${sec}${st[sec].decide ? ` (${st[sec].decide})` : ''}${st[sec].reviewed || st[sec].marked ? ' ✓' : ''}</button>`).join('')}</div></div>`;
+  const sec = cur.sec, x = st[sec];
+  h += `<div class="secbar">
+      <label><input type="checkbox" id="onlyOpen" ${cur.onlyOpen?'checked':''}> Only open items</label>
+      <span class="grow"></span>
+      ${x.reviewed ? '<span class="small">Coloured in the workbook: reviewed earlier.</span>' :
+        `<button id="markRev" class="${x.marked?'on':''}" title="On export, this paper's rows in this sheet are coloured green">${x.marked ? '✓ Marked reviewed' : 'Mark section reviewed'}</button>`}
+    </div>`;
+  if (x.reviewed) h += `<div class="note-done">You reviewed this section already (coloured in the workbook). It is shown for reference; you can still edit values.</div>`;
+  if (!x.items && !x.reviewed) h += `<div class="note-info">No evidence has been prepared for this section yet. The current values are shown below and can be edited.</div>`;
+  if (sec === 'Overview') h += renderOverview(pid);
+  if (sec === 'Indicators') h += renderIndicators(pid);
+  if (sec === 'Limitations') h += renderLimitations(pid);
+  $('#mid').innerHTML = h;
+  wireMid();
+}
+
+function curVal(sheet, pid, rowIdx, code) {
+  const rows = D.sheets[sheet].rows.filter(r => r.pid == pid); const i = colIdx(sheet, code);
+  return rows[rowIdx] ? rows[rowIdx].vals[i] : '';
+}
+const cellKey = (sheet, pid, rowIdx, code) => `${sheet}|${pid}|${rowIdx}|${code}`;
+function finalVal(sheet, pid, rowIdx, code) {
+  const k = cellKey(sheet, pid, rowIdx, code);
+  return k in S.edits ? S.edits[k] : curVal(sheet, pid, rowIdx, code);
+}
+function shownVal(v) { return v === '' || v == null ? '<span class="empty">(empty)</span>' : esc(v); }
+
+function quoteHtml(it) {
+  if (!it.quote) return it.location ? `<div class="small">${esc(it.location)}</div>` : '';
+  const lbl = it.page != null && D.pdfs[it.pid] ? `p. ${D.pdfs[it.pid].labels[it.page]}` : '';
+  return `<div class="quote" data-jump="${esc(it.id)}" title="Show in the PDF">“${esc(it.quote)}”
+    <span class="pg">${lbl ? '→ ' + lbl : ''}</span>${it.boxes && it.boxes.length ? '' : '<span class="nf">' + (lbl ? 'page only, quote not highlighted' : 'location: ' + esc(it.location)) + '</span>'}</div>`;
+}
+function chips(it) {
+  return `<span class="chip ${STATUS[it.status]||'match'}">${esc(it.status)}</span>${it.basis ? `<span class="chip basis" title="Stated = the paper says it directly; Inferred = a judgement">${esc(it.basis)}</span>` : ''}`;
+}
+function yourChoice(d) {
+  if (!d || !d.choice) return '';
+  const t = {accept:'Accepted', keep:'Kept current', custom:'Your value', unsure:'Unsure', confirm:'Confirmed', remove:'Remove row', add:'Add row', keepall:'Kept all'}[d.choice] || d.choice;
+  return `<span class="chip your">${t}</span>`;
+}
+
+/* Overview: one card per column, with the evidence items for it */
+function renderOverview(pid) {
+  const sheet = sheetName(pid, 'Overview'), sh = D.sheets[sheet];
+  const its = itemsOf(pid, 'Overview');
+  let h = '';
+  sh.codes.forEach((code, ci) => {
+    if (ci < 1) return;
+    const ev = its.filter(i => i.col === code);
+    const open = ev.some(itemOpen);
+    if (cur.onlyOpen && !open && !(cellKey(sheet,pid,0,code) in S.edits)) return;
+    const main = ev.find(i => i.suggested && needsDecision(i)) || ev[0];
+    const cls = main ? 's-' + (STATUS[main.status] || 'match') : '';
+    const k = cellKey(sheet, pid, 0, code), edited = k in S.edits;
+    const cv = curVal(sheet, pid, 0, code);
+    h += `<div class="card ${cls} ${ev.length && !open ? 'decided' : ''}" data-card="${main ? esc(main.id) : ''}">
+      <div class="hd"><span class="tag">${code}</span><span class="fld">${esc(sh.head[ci].replace(code+' ',''))}</span>${main ? chips(main) : ''}${main ? yourChoice(S.dec[main.id]) : ''}</div>
+      <div class="grid2"><div class="k">In workbook</div><div class="val ${edited ? 'old' : ''}">${shownVal(cv)}</div>
+      ${main && main.suggested && needsDecision(main) ? `<div class="k">Suggested</div><div class="val new">${shownVal(main.suggested)}</div>` : ''}
+      ${edited ? `<div class="k">Will export</div><div class="val new"><b>${shownVal(S.edits[k])}</b></div>` : ''}</div>
+      ${ev.map(it => quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '')).join('')}
+      ${actions(main, {sheet, pid, row:0, code, cur:cv})}
+    </div>`;
+  });
+  return h || '<div class="note-info">Nothing open in this section.</div>';
+}
+
+function actions(it, cell) {
+  const d = it ? S.dec[it.id] : null;
+  const opt = D.options[cell.code], multi = D.multi[cell.code];
+  let b = '';
+  if (it && it.suggested && needsDecision(it)) {
+    b += `<button data-act="accept" data-id="${esc(it.id)}" class="${d&&d.choice==='accept'?'on':''}">Accept suggestion</button>
+          <button data-act="keep" data-id="${esc(it.id)}" class="${d&&d.choice==='keep'?'on':''}">Keep current</button>`;
+  } else if (it) {
+    b += `<button data-act="confirm" data-id="${esc(it.id)}" class="${d&&d.choice==='confirm'?'on':''}" title="The value is right">✓ Correct</button>`;
+  }
+  b += `<button data-act="editcell" data-cell="${esc(JSON.stringify(cell))}" data-id="${it ? esc(it.id) : ''}">Edit…</button>`;
+  if (it) b += `<button data-act="unsure" data-id="${esc(it.id)}" class="${d&&d.choice==='unsure'?'on':''}">Unsure</button>`;
+  b += `<input type="text" class="note" data-id="${it ? esc(it.id) : ''}" placeholder="Note (optional)" value="${esc(d && d.note || '')}" style="max-width:220px;${it?'':'display:none'}">`;
+  return `<div class="acts">${b}</div><div class="edit" hidden></div>`;
+}
+
+/* Indicators: one card per variable */
+function renderIndicators(pid) {
+  const sheet = sheetName(pid, 'Indicators'), sh = D.sheets[sheet];
+  const rows = rowsOf(pid, 'Indicators'), its = itemsOf(pid, 'Indicators');
+  let h = '';
+  const byN = {};
+  its.forEach(it => { if (!it.key.new) byN[it.key.n] = it; });
+  rows.forEach((r, idx) => {
+    const it = byN[String(idx + 1)];
+    if (cur.onlyOpen && !(it && itemOpen(it))) return;
+    h += varCard(pid, sheet, sh, idx, r, it);
+  });
+  its.filter(it => it.key.new).forEach(it => { if (!cur.onlyOpen || itemOpen(it)) h += newVarCard(pid, sheet, it); });
+  const manual = (S.added[sheet + '|' + pid] || []);
+  manual.forEach((m, j) => h += manualRowCard(pid, sheet, j, m, ['I3','I4','I5','I6','I7']));
+  h += `<div style="margin:10px 14px"><button data-act="addrow" data-sheet="${esc(sheet)}">+ Add a variable the extraction missed</button></div>`;
+  return h;
+}
+function varCard(pid, sheet, sh, idx, r, it) {
+  const d = it ? S.dec[it.id] || {} : {};
+  const removed = d.choice === 'remove';
+  const name = r.vals[colIdx(sheet,'I5')];
+  const cls = it ? 's-' + (STATUS[it.status] || 'match') : '';
+  let h = `<div class="card ${cls} ${it && !itemOpen(it) ? 'decided' : ''}" data-card="${it ? esc(it.id) : ''}">
+    <div class="hd"><span class="tag">V${idx+1}</span><span class="fld ${removed?'val old':''}">${esc(name)}</span>${it ? chips(it) + yourChoice(d) : '<span class="small">no evidence item</span>'}</div>`;
+  for (const code of ['I5','I3','I4','I6','I7']) {
+    const cv = r.vals[colIdx(sheet, code)], k = cellKey(sheet, pid, idx, code), edited = k in S.edits;
+    const sug = it && it.suggested[code];
+    const f = (d.fields || {})[code] || {};
+    if (code === 'I5' && !sug && !edited) continue;
+    h += `<div class="fieldrow"><div class="k">${COLNAMES[code]}</div><div>
+      <div class="cur val ${edited ? 'old' : ''}">${shownVal(cv)}</div>
+      ${sug && sug !== cv ? `<div class="sug val">→ ${esc(sug)}</div>` : ''}
+      ${edited ? `<div class="sug val"><b>Will export: ${shownVal(S.edits[k])}</b></div>` : ''}
+      <div class="acts">${sug && sug !== cv ? `<button data-act="faccept" data-id="${esc(it.id)}" data-col="${code}" class="${f.choice==='accept'?'on':''}">Accept</button>
+        <button data-act="fkeep" data-id="${esc(it.id)}" data-col="${code}" class="${f.choice==='keep'?'on':''}">Keep</button>` : ''}
+        <button data-act="editcell" data-cell="${esc(JSON.stringify({sheet,pid,row:idx,code,cur:cv}))}" data-id="${it?esc(it.id):''}">Edit…</button></div>
+      <div class="edit" hidden></div></div></div>`;
+  }
+  if (it) {
+    h += quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '');
+    h += `<div class="acts">
+      ${it.status === 'Remove' ? `<button data-act="remove" data-id="${esc(it.id)}" class="${d.choice==='remove'?'on':''}">Remove this row</button><button data-act="keep" data-id="${esc(it.id)}" class="${d.choice==='keep'?'on':''}">Keep row</button>` :
+        `<button data-act="keepall" data-id="${esc(it.id)}" class="${d.choice==='keepall'?'on':''}" title="All values in this row are right">✓ Row correct</button>
+         <button data-act="remove" data-id="${esc(it.id)}" class="${d.choice==='remove'?'on':''}" title="Delete this variable on export">Remove row</button>`}
+      <button data-act="unsure" data-id="${esc(it.id)}" class="${d.choice==='unsure'?'on':''}">Unsure</button>
+      <input type="text" class="note" data-id="${esc(it.id)}" placeholder="Note (optional)" value="${esc(d.note||'')}" style="max-width:240px"></div>`;
+  } else {
+    h += `<div class="acts"><button data-act="manualremove" data-key="${esc(sheet+'|'+pid+'|'+idx)}" class="${S.edits[sheet+'|'+pid+'|'+idx+'|__remove']?'on':''}">Remove row</button></div>`;
+  }
+  return h + '</div>';
+}
+function newVarCard(pid, sheet, it) {
+  const d = S.dec[it.id] || {};
+  const vals = Object.assign({}, it.suggested, d.values || {});
+  let h = `<div class="card s-add ${itemOpen(it) ? '' : 'decided'}" data-card="${esc(it.id)}">
+    <div class="hd"><span class="tag">new</span><span class="fld">${esc(vals.I5 || it.field)}</span>${chips(it)}${yourChoice(d)}</div>`;
+  for (const code of ['I5','I3','I4','I6','I7']) {
+    h += `<div class="fieldrow"><div class="k">${COLNAMES[code]}</div><div>${fieldInput(code, vals[code] || '', `data-newval="${esc(it.id)}" data-col="${code}"`)}</div></div>`;
+  }
+  h += quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '');
+  h += `<div class="acts"><button data-act="add" data-id="${esc(it.id)}" class="${d.choice==='add'?'on':''}">Add this row</button>
+    <button data-act="keep" data-id="${esc(it.id)}" class="${d.choice==='keep'?'on':''}">Don't add</button>
+    <button data-act="unsure" data-id="${esc(it.id)}" class="${d.choice==='unsure'?'on':''}">Unsure</button>
+    <input type="text" class="note" data-id="${esc(it.id)}" placeholder="Note (optional)" value="${esc(d.note||'')}" style="max-width:240px"></div></div>`;
+  return h;
+}
+function manualRowCard(pid, sheet, j, m, codes) {
+  let h = `<div class="card s-add"><div class="hd"><span class="tag">added by you</span></div>`;
+  for (const code of codes) h += `<div class="fieldrow"><div class="k">${COLNAMES[code] || D.sheets[sheet].head[colIdx(sheet,code)]}</div><div>${fieldInput(code, m[code] || '', `data-manual="${esc(sheet+'|'+pid)}" data-j="${j}" data-col="${code}"`)}</div></div>`;
+  return h + `<div class="acts"><button data-act="delmanual" data-key="${esc(sheet+'|'+pid)}" data-j="${j}">Delete</button></div></div>`;
+}
+function fieldInput(code, v, attrs) {
+  const opt = D.options[code];
+  if (opt) return `<select ${attrs}>${['', ...opt].map(o => `<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}${v && !opt.includes(v) ? `<option selected>${esc(v)}</option>` : ''}</select>`;
+  if (code === 'I6' || code === 'L5' || code === 'L6') return `<textarea ${attrs} rows="2">${esc(v)}</textarea>`;
+  return `<input type="text" ${attrs} value="${esc(v)}">`;
+}
+
+/* Limitations: one card per point */
+function renderLimitations(pid) {
+  const sheet = sheetName(pid, 'Limitations'), rows = rowsOf(pid, 'Limitations'), its = itemsOf(pid, 'Limitations');
+  const iT = colIdx(sheet,'L3'), iN = colIdx(sheet,'L4'), iP = colIdx(sheet,'L5');
+  let h = '';
+  for (const type of ['Limitation','Future research']) {
+    h += `<h3 style="margin:14px 14px 0;font-size:14px">${type === 'Limitation' ? 'Limitations' : 'Future research'}</h3>`;
+    rows.forEach((r, idx) => {
+      if (r.vals[iT] !== type) return;
+      const it = its.find(i => !i.key.new && i.key.type === type && i.key.no === r.vals[iN]);
+      if (cur.onlyOpen && !(it && itemOpen(it))) return;
+      const d = it ? S.dec[it.id] || {} : {};
+      const k = cellKey(sheet, pid, idx, 'L5'), edited = k in S.edits;
+      const sug = it && needsDecision(it) && it.status !== 'Remove' ? it.suggested : '';
+      h += `<div class="card ${it ? 's-' + (STATUS[it.status]||'match') : ''} ${it && !itemOpen(it) ? 'decided' : ''}" data-card="${it?esc(it.id):''}">
+        <div class="hd"><span class="tag">${type==='Limitation'?'Lim':'FR'} ${esc(r.vals[iN])}</span>${it ? chips(it) + yourChoice(d) : '<span class="small">no evidence item</span>'}</div>
+        <div class="val ${edited || d.choice==='remove' ? 'old' : ''}" style="margin:5px 0">${shownVal(r.vals[iP])}</div>
+        ${sug ? `<div class="val new">→ ${esc(sug)}</div>` : ''}
+        ${edited ? `<div class="val new"><b>Will export: ${shownVal(S.edits[k])}</b></div>` : ''}
+        ${it ? quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '') : ''}
+        <div class="acts">
+          ${it ? (sug ? `<button data-act="accept" data-id="${esc(it.id)}" class="${d.choice==='accept'?'on':''}">Accept suggestion</button><button data-act="keep" data-id="${esc(it.id)}" class="${d.choice==='keep'?'on':''}">Keep current</button>`
+                    : it.status === 'Remove' ? `<button data-act="remove" data-id="${esc(it.id)}" class="${d.choice==='remove'?'on':''}">Remove this point</button><button data-act="keep" data-id="${esc(it.id)}" class="${d.choice==='keep'?'on':''}">Keep point</button>`
+                    : `<button data-act="confirm" data-id="${esc(it.id)}" class="${d.choice==='confirm'?'on':''}">✓ Correct</button>`) : ''}
+          <button data-act="editcell" data-cell="${esc(JSON.stringify({sheet,pid,row:idx,code:'L5',cur:r.vals[iP]}))}" data-id="${it?esc(it.id):''}">Edit…</button>
+          ${it && it.status !== 'Remove' ? `<button data-act="remove" data-id="${esc(it.id)}" class="${d.choice==='remove'?'on':''}">Remove</button>` : ''}
+          ${!it ? `<button data-act="manualremove" data-key="${esc(sheet+'|'+pid+'|'+idx)}" class="${S.edits[sheet+'|'+pid+'|'+idx+'|__remove']?'on':''}">Remove</button>` : ''}
+          ${it ? `<button data-act="unsure" data-id="${esc(it.id)}" class="${d.choice==='unsure'?'on':''}">Unsure</button><input type="text" class="note" data-id="${esc(it.id)}" placeholder="Note (optional)" value="${esc(d.note||'')}" style="max-width:220px">` : ''}
+        </div><div class="edit" hidden></div></div>`;
+    });
+    its.filter(i => i.key.new && i.key.type === type).forEach(it => {
+      if (cur.onlyOpen && !itemOpen(it)) return;
+      const d = S.dec[it.id] || {};
+      const v = d.values && d.values.L5 != null ? d.values.L5 : it.suggested;
+      h += `<div class="card s-add ${itemOpen(it)?'':'decided'}" data-card="${esc(it.id)}">
+        <div class="hd"><span class="tag">new ${type==='Limitation'?'Lim':'FR'}</span>${chips(it)}${yourChoice(d)}</div>
+        ${fieldInput('L5', v, `data-newval="${esc(it.id)}" data-col="L5"`)}
+        ${quoteHtml(it)}${it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : ''}
+        <div class="acts"><button data-act="add" data-id="${esc(it.id)}" class="${d.choice==='add'?'on':''}">Add this point</button>
+          <button data-act="keep" data-id="${esc(it.id)}" class="${d.choice==='keep'?'on':''}">Don't add</button>
+          <button data-act="unsure" data-id="${esc(it.id)}" class="${d.choice==='unsure'?'on':''}">Unsure</button>
+          <input type="text" class="note" data-id="${esc(it.id)}" placeholder="Note (optional)" value="${esc(d.note||'')}" style="max-width:220px"></div></div>`;
+    });
+  }
+  (S.added[sheet + '|' + pid] || []).forEach((m, j) => h += manualRowCard(pid, sheet, j, m, ['L3','L5']));
+  h += `<div style="margin:10px 14px"><button data-act="addrow" data-sheet="${esc(sheet)}">+ Add a point the extraction missed</button></div>`;
+  return h;
+}
+
+/* ---------- interactions ---------- */
+const itemById = id => D.items.find(i => i.id === id);
+function setDec(id, patch) { S.dec[id] = Object.assign(S.dec[id] || {}, patch); }
+function applyItemEdit(it, choice) {
+  // write/clear S.edits for single-cell items (Overview, Limitations)
+  if (it.col === 'VAR' || it.key && it.key.new) return;
+  const sheet = it.sheet, pid = it.pid;
+  let row = 0;
+  if (it.col === 'L5') {
+    const rows = rowsOf(pid, 'Limitations'), iT = colIdx(sheet,'L3'), iN = colIdx(sheet,'L4');
+    row = rows.findIndex(r => r.vals[iT] === it.key.type && r.vals[iN] === it.key.no);
+  }
+  const k = cellKey(sheet, pid, row, it.col);
+  if (choice === 'accept') S.edits[k] = it.suggested;
+  else if (choice === 'keep' || choice === 'confirm') delete S.edits[k];
+  if (it.col === 'L5') {
+    const rk = `${sheet}|${pid}|${row}|__remove`;
+    if (choice === 'remove') S.edits[rk] = true; else delete S.edits[rk];
+  }
+}
+function wireMid() {
+  const mid = $('#mid');
+  mid.querySelectorAll('.tab').forEach(b => b.onclick = () => { cur.sec = b.dataset.sec; renderMid(); });
+  const oo = $('#onlyOpen'); if (oo) oo.onchange = () => { cur.onlyOpen = oo.checked; renderMid(); };
+  const mr = $('#markRev'); if (mr) mr.onclick = () => {
+    const k = `${sheetName(cur.pid, cur.sec)}|${cur.pid}`;
+    if (S.reviewed[k]) delete S.reviewed[k]; else {
+      const open = itemsOf(cur.pid, cur.sec).filter(i => needsDecision(i) && itemOpen(i)).length;
+      if (open && !confirm(`${open} suggestion(s) in this section are still undecided. Mark it reviewed anyway? (Undecided suggestions are not applied.)`)) return;
+      S.reviewed[k] = true;
+    }
+    save(); renderMid(); renderSide();
+  };
+  mid.querySelectorAll('[data-jump]').forEach(q => q.onclick = () => { const it = itemById(q.dataset.jump); PDF.jump(it); focusCard(it.id); });
+  mid.querySelectorAll('.note').forEach(n => n.onchange = () => { if (n.dataset.id) { setDec(n.dataset.id, {note: n.value}); save(); } });
+  mid.querySelectorAll('[data-newval]').forEach(n => n.onchange = () => {
+    const d = S.dec[n.dataset.newval] || {}; d.values = d.values || {}; d.values[n.dataset.col] = n.value; S.dec[n.dataset.newval] = d; save();
+  });
+  mid.querySelectorAll('[data-manual]').forEach(n => n.onchange = () => {
+    S.added[n.dataset.manual][+n.dataset.j][n.dataset.col] = n.value; save();
+  });
+  mid.querySelectorAll('[data-act]').forEach(b => b.onclick = ev => {
+    const act = b.dataset.act, id = b.dataset.id, it = id ? itemById(id) : null;
+    if (act === 'accept' || act === 'keep' || act === 'confirm' || act === 'unsure' || act === 'remove' || act === 'add' || act === 'keepall') {
+      const d = S.dec[id] || {};
+      const choice = d.choice === act ? null : act;   // click again to undo
+      setDec(id, {choice});
+      if (it) applyItemEdit(it, choice);
+      if (it && it.col === 'VAR' && act === 'keepall' && choice) {
+        Object.keys(it.suggested).forEach(c => { if (it.suggested[c]) { (S.dec[id].fields = S.dec[id].fields || {})[c] = {choice:'keep'}; delete S.edits[cellKey(it.sheet, it.pid, +it.key.n - 1, c)]; } });
+      }
+      if (it && it.col === 'VAR' && !it.key.new) {
+        const rk = `${it.sheet}|${it.pid}|${+it.key.n - 1}|__remove`;
+        if (choice === 'remove') S.edits[rk] = true; else delete S.edits[rk];
+      }
+      save(); renderMid(); renderSide(); if (choice) nextOpen(id);
+    } else if (act === 'faccept' || act === 'fkeep') {
+      const col = b.dataset.col, d = S.dec[id] || {}; d.fields = d.fields || {};
+      const choice = (d.fields[col] || {}).choice === (act === 'faccept' ? 'accept' : 'keep') ? null : (act === 'faccept' ? 'accept' : 'keep');
+      d.fields[col] = {choice}; S.dec[id] = d;
+      const k = cellKey(it.sheet, it.pid, +it.key.n - 1, col);
+      if (choice === 'accept') S.edits[k] = it.suggested[col]; else delete S.edits[k];
+      save(); renderMid(); renderSide();
+    } else if (act === 'editcell') {
+      const c = JSON.parse(b.dataset.cell), box = b.closest('.acts').nextElementSibling;
+      const k = cellKey(c.sheet, c.pid, c.row, c.code);
+      const v = k in S.edits ? S.edits[k] : c.cur;
+      box.hidden = false;
+      box.innerHTML = fieldInput(c.code, v, 'class="ed"') + (D.multi[c.code] ? `<div class="small">Separate several values with “; ”. Usual values: ${D.multi[c.code].map(esc).join(' · ')}</div>` : '') +
+        `<div class="acts"><button class="primary" data-x="ok">Use this value</button><button data-x="reset">Back to workbook value</button><button data-x="cancel">Cancel</button></div>`;
+      box.querySelector('[data-x=ok]').onclick = () => {
+        const nv = box.querySelector('.ed').value;
+        if (nv === c.cur) delete S.edits[k]; else S.edits[k] = nv;
+        if (b.dataset.id) { const d = S.dec[b.dataset.id] || {}; if (c.code.startsWith('I') && itemById(b.dataset.id).col === 'VAR') { d.fields = d.fields || {}; d.fields[c.code] = {choice:'custom'}; } else d.choice = 'custom'; S.dec[b.dataset.id] = d; }
+        save(); renderMid(); renderSide();
+      };
+      box.querySelector('[data-x=reset]').onclick = () => { delete S.edits[k]; save(); renderMid(); };
+      box.querySelector('[data-x=cancel]').onclick = () => { box.hidden = true; };
+      box.querySelector('.ed').focus();
+    } else if (act === 'addrow') {
+      const key = b.dataset.sheet + '|' + cur.pid;
+      (S.added[key] = S.added[key] || []).push(b.dataset.sheet.startsWith('Limitations') ? {L3:'Limitation', L5:''} : {I3:'',I4:'',I5:'',I6:'',I7:''});
+      save(); renderMid();
+    } else if (act === 'delmanual') {
+      S.added[b.dataset.key].splice(+b.dataset.j, 1); save(); renderMid();
+    } else if (act === 'manualremove') {
+      const rk = b.dataset.key + '|__remove';
+      if (S.edits[rk]) delete S.edits[rk]; else S.edits[rk] = true; save(); renderMid();
+    }
+  });
+  mid.querySelectorAll('[data-card]').forEach(c => c.addEventListener('click', e => {
+    if (e.target.closest('button,input,select,textarea,a')) return;
+    const it = itemById(c.dataset.card); if (it && it.quote) { PDF.jump(it); focusCard(it.id); }
+  }));
+}
+function focusCard(id) {
+  $('#mid').querySelectorAll('.card.focus').forEach(c => c.classList.remove('focus'));
+  const c = $('#mid').querySelector(`[data-card="${CSS.escape(id)}"]`); if (c) c.classList.add('focus');
+}
+function nextOpen(afterId) {
+  const its = itemsOf(cur.pid, cur.sec); const i = its.findIndex(x => x.id === afterId);
+  const nx = its.slice(i + 1).find(itemOpen);
+  if (nx) { const c = $('#mid').querySelector(`[data-card="${CSS.escape(nx.id)}"]`); if (c) { c.scrollIntoView({block:'center', behavior:'smooth'}); focusCard(nx.id); if (nx.quote) PDF.jump(nx); } }
+}
+
+/* ---------- PDF viewer ---------- */
+const PDF = {
+  files: {}, lib: null, doc: null, pid: null, scale: 1.0, rendered: {}, pending: null,
+  async init() {
+    const b64 = document.getElementById('pdfworker').textContent.trim();
+    const wbytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const libUrl = URL.createObjectURL(new Blob([document.getElementById('pdfjs').textContent], {type:'text/javascript'}));
+    this.lib = await import(libUrl);
+    this.lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wbytes], {type:'text/javascript'}));
+    await this.restore();
+  },
+  db() { return new Promise((res, rej) => { const r = indexedDB.open('triage-pdfs', 1); r.onupgradeneeded = () => r.result.createObjectStore('pdf'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async restore() {
+    try {
+      const db = await this.db(); const tx = db.transaction('pdf'); const st = tx.objectStore('pdf');
+      const keys = await new Promise(r => { const q = st.getAllKeys(); q.onsuccess = () => r(q.result); });
+      for (const k of keys) this.files[k] = await new Promise(r => { const q = db.transaction('pdf').objectStore('pdf').get(k); q.onsuccess = () => r(q.result); });
+    } catch (e) { console.warn(e); }
+    renderSide(); if (cur.pid != null) this.show(cur.pid);
+  },
+  async store(pid, buf) { try { const db = await this.db(); db.transaction('pdf','readwrite').objectStore('pdf').put(buf, pid); } catch (e) {} },
+  async add(fileList) {
+    const files = [...fileList].filter(f => /\.pdf$/i.test(f.name));
+    const bySha = {}, bySize = {};
+    for (const [pid, m] of Object.entries(D.pdfs)) { bySha[m.sha256] = +pid; (bySize[m.size] = bySize[m.size] || []).push(+pid); }
+    const report = [];
+    for (const f of files) {
+      const buf = await f.arrayBuffer();
+      let pid = null, how = '';
+      const m = f.name.match(/paper[_ -]?0*(\d{1,2})\.pdf$/i);
+      if (m && P[+m[1]]) { pid = +m[1]; how = 'file name'; }
+      if (pid == null && crypto.subtle) {
+        const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2,'0')).join('');
+        if (bySha[h]) { pid = bySha[h]; how = 'identical file'; }
+      }
+      if (pid == null && bySize[buf.byteLength] && bySize[buf.byteLength].length === 1) { pid = bySize[buf.byteLength][0]; how = 'file size'; }
+      if (pid == null) { pid = await this.byTitle(buf); if (pid != null) how = 'title on first page'; }
+      if (pid != null) { this.files[pid] = buf; this.store(pid, buf); }
+      report.push([f.name, pid, how]);
+    }
+    const missing = Object.keys(P).filter(p => !this.files[p]).map(Number);
+    showModal(`<h3>PDFs</h3><p>${report.filter(r => r[1] != null).length} of ${files.length} files matched to a paper. They are kept in this browser, so you only do this once.</p>
+      <table><tr><th>File</th><th>Paper</th><th>Matched by</th></tr>${report.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1] != null ? r[1] + '. ' + esc(P[r[1]].ref) : '<b style="color:#b3261e">not matched</b>'}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>
+      ${missing.length ? `<p class="small">No PDF yet for papers: ${missing.join(', ')}.</p>` : '<p>All papers have a PDF.</p>'}
+      <p><button onclick="closeModal()">Close</button></p>`);
+    renderSide(); if (cur.pid != null) this.show(cur.pid);
+  },
+  async byTitle(buf) {
+    try {
+      const doc = await this.lib.getDocument({data: buf.slice(0)}).promise;
+      let text = '';
+      for (let i = 1; i <= Math.min(2, doc.numPages); i++) { const tc = await (await doc.getPage(i)).getTextContent(); text += ' ' + tc.items.map(x => x.str).join(' '); }
+      const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ');
+      text = norm(text);
+      let best = null, bestScore = 0;
+      for (const [pid, p] of Object.entries(P)) {
+        const words = norm(p.title || '').split(' ').filter(w => w.length > 3);
+        if (!words.length) continue;
+        const sc = words.filter(w => text.includes(w)).length / words.length;
+        if (sc > bestScore) { bestScore = sc; best = +pid; }
+      }
+      return bestScore >= 0.85 ? best : null;
+    } catch (e) { return null; }
+  },
+  async show(pid) {
+    if (this.pid === pid && this.doc) return;
+    this.pid = pid; this.doc = null; this.rendered = {};
+    const pages = $('#pages');
+    if (!this.files[pid]) {
+      $('#pdfName').textContent = 'No PDF for this paper';
+      pages.innerHTML = `<div class="placeholder">No PDF loaded for paper ${pid}.<br>Choose your PDF folder (or files) to see where each value comes from.<br>
+        <button onclick="$('#fPdf').click()">Choose PDF folder…</button> <button onclick="$('#fPdfFiles').click()">Choose PDF files…</button></div>`;
+      return;
+    }
+    if (!this.lib) { pages.innerHTML = '<div class="placeholder">Loading the PDF viewer…</div>'; return; }
+    $('#pdfName').textContent = `Paper ${pid}`;
+    this.doc = await this.lib.getDocument({data: this.files[pid].slice(0)}).promise;
+    const width = pages.clientWidth - 24;
+    pages.innerHTML = '';
+    for (let i = 1; i <= this.doc.numPages; i++) {
+      const page = await this.doc.getPage(i), vp = page.getViewport({scale: 1});
+      const div = document.createElement('div'); div.className = 'pg'; div.dataset.n = i;
+      div.style.width = (width * this.scale) + 'px'; div.style.height = (width * this.scale * vp.height / vp.width) + 'px';
+      div.innerHTML = `<span class="lbl">p. ${esc(D.pdfs[pid] ? D.pdfs[pid].labels[i-1] : i)}</span>`;
+      pages.appendChild(div);
+    }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) this.render(+e.target.dataset.n); }), {root: pages, rootMargin: '600px'});
+    pages.querySelectorAll('.pg').forEach(d => io.observe(d));
+    if (this.pending && this.pending.pid === pid) { const it = this.pending; this.pending = null; this.jump(it); }
+  },
+  async render(n) {
+    if (this.rendered[n] || !this.doc) return; this.rendered[n] = true;
+    const div = $('#pages').querySelector(`.pg[data-n="${n}"]`); if (!div) return;
+    const page = await this.doc.getPage(n);
+    const cssW = div.clientWidth, vp1 = page.getViewport({scale: 1}), scale = cssW / vp1.width * (window.devicePixelRatio || 1);
+    const vp = page.getViewport({scale});
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    div.insertBefore(c, div.firstChild);
+    await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+  },
+  async jump(it) {
+    if (!it) return;
+    if (this.pid !== it.pid || !this.doc) { this.pending = it; await this.show(it.pid); if (!this.doc) return; }
+    if (it.page == null) { toast('No page recorded for this quote: ' + (it.location || '')); return; }
+    const pages = $('#pages'); pages.querySelectorAll('.hl').forEach(h => h.remove());
+    const div = pages.querySelector(`.pg[data-n="${it.page + 1}"]`); if (!div) return;
+    await this.render(it.page + 1);
+    let top = 0;
+    (it.boxes || []).forEach((b, j) => {
+      const h = document.createElement('div'); h.className = 'hl flash';
+      h.style.left = (b[0]*100) + '%'; h.style.top = (b[1]*100) + '%'; h.style.width = ((b[2]-b[0])*100) + '%'; h.style.height = ((b[3]-b[1])*100) + '%';
+      div.appendChild(h); if (j === 0) top = b[1];
+    });
+    pages.scrollTo({top: div.offsetTop + top * div.clientHeight - 90, behavior: 'smooth'});
+    if (!(it.boxes || []).length) toast('Quote not located exactly; showing its page.');
+  },
+  zoom(f) { this.scale = Math.min(2.5, Math.max(0.5, this.scale * f)); $('#zLbl').textContent = Math.round(this.scale*100) + '%'; const p = this.pid; this.pid = null; this.show(p); }
+};
+
+/* ---------- export ---------- */
+function b64ToBuf(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer; }
+function collectChanges() {
+  // returns per sheet: {edits:[{pid,row,code,from,to}], removes:[{pid,row}], adds:[{pid, values}], reviewed:[pid]}
+  const out = {};
+  const get = sh => out[sh] = out[sh] || {edits:[], removes:[], adds:[], reviewed:[]};
+  for (const [k, v] of Object.entries(S.edits)) {
+    const [sheet, pid, row, code] = k.split('|');
+    if (code === '__remove') { if (v) get(sheet).removes.push({pid:+pid, row:+row}); continue; }
+    get(sheet).edits.push({pid:+pid, row:+row, code, from: curVal(sheet, +pid, +row, code), to: v});
+  }
+  for (const it of D.items) {
+    const d = S.dec[it.id];
+    if (!d || d.choice !== 'add') continue;
+    const vals = it.col === 'VAR' ? Object.assign({}, it.suggested, d.values || {}) : {L3: it.key.type, L5: (d.values && d.values.L5 != null) ? d.values.L5 : it.suggested};
+    get(it.sheet).adds.push({pid: it.pid, values: vals, note: d.note || '', src: it.tag});
+  }
+  for (const [k, list] of Object.entries(S.added)) {
+    const [sheet, pid] = k.split('|');
+    list.forEach(m => { if (Object.values(m).some(x => x && x !== 'Limitation')) get(sheet).adds.push({pid:+pid, values: m, src:'manual'}); });
+  }
+  for (const k of Object.keys(S.reviewed)) { const [sheet, pid] = k.split('|'); get(sheet).reviewed.push(+pid); }
+  return out;
+}
+async function exportXlsx() {
+  const ch = collectChanges();
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(b64ToBuf(WB_B64));
+  const log = [], problems = [];
+  for (const [sheet, c] of Object.entries(ch)) {
+    const ws = wb.getWorksheet(sheet); if (!ws) { problems.push(`Sheet ${sheet} not found`); continue; }
+    const codes = []; ws.getRow(1).eachCell({includeEmpty:true}, (cell, i) => codes[i] = String(cell.value || '').split(' ')[0]);
+    const colOf = code => codes.indexOf(code);
+    const paperRows = pid => { const r = []; for (let i = 2; i <= ws.rowCount; i++) { const v = ws.getRow(i).getCell(1).value; if (v != null && Number(v) === pid) r.push(i); } return r; };
+    const txt = v => v == null ? '' : (typeof v === 'object' && v.richText ? v.richText.map(t => t.text).join('') : (typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : String(v))).trim();
+    // 1. cell edits (row numbers are still the original ones)
+    for (const e of c.edits) {
+      const rows = paperRows(e.pid), rn = rows[e.row], col = colOf(e.code);
+      if (!rn || col < 1) { problems.push(`${sheet}: paper ${e.pid} row ${e.row+1} ${e.code} not found`); continue; }
+      const cell = ws.getRow(rn).getCell(col), now = txt(cell.value);
+      if (now !== e.from) { problems.push(`${sheet}: paper ${e.pid} ${e.code} (row ${e.row+1}) skipped: the workbook now says “${now}”, the tool expected “${e.from}”.`); continue; }
+      cell.style = JSON.parse(JSON.stringify(cell.style || {}));
+      cell.value = (e.to === 'TRUE' || e.to === 'FALSE') && typeof cell.value === 'boolean' ? e.to === 'TRUE' : e.to;
+      log.push([sheet, e.pid, e.code, `row ${e.row+1}`, e.from, e.to]);
+    }
+    // 2. removals, bottom-up
+    const rem = c.removes.map(r => ({...r, rn: paperRows(r.pid)[r.row]})).filter(r => r.rn).sort((a, b) => b.rn - a.rn);
+    for (const r of rem) { const before = codes.map((cd, i) => i ? txt(ws.getRow(r.rn).getCell(i).value) : '').filter(Boolean).slice(2, 5).join(' | '); ws.spliceRows(r.rn, 1); log.push([sheet, r.pid, '(row)', `row ${r.row+1}`, before, '(removed)']); }
+    // 3. additions: after the paper's last row
+    for (const a of c.adds) {
+      const rows = paperRows(a.pid); const after = rows.length ? rows[rows.length - 1] : ws.rowCount;
+      const ref = rows.length ? ws.getRow(rows[0]).getCell(2).value : P[a.pid].ref;
+      const vals = [];
+      vals[1] = a.pid; vals[2] = ref;
+      for (const [code, v] of Object.entries(a.values)) { const ci = colOf(code); if (ci > 0) vals[ci] = v; }
+      if (sheet.startsWith('Limitations')) {
+        const iT = colOf('L3'), iN = colOf('L4');
+        const nums = rows.filter(r => txt(ws.getRow(r).getCell(iT).value) === a.values.L3).map(r => Number(txt(ws.getRow(r).getCell(iN).value)) || 0);
+        vals[iN] = (nums.length ? Math.max(...nums) : 0) + 1;
+      }
+      ws.insertRow(after + 1, vals, 'i');
+      log.push([sheet, a.pid, '(new row)', a.src, '', Object.values(a.values).filter(Boolean).join(' | ')]);
+    }
+    // 4. colour reviewed sections green (columns B onwards), like the rows you coloured yourself
+    for (const pid of c.reviewed) {
+      for (const rn of paperRows(pid)) for (let ci = 2; ci < codes.length; ci++)
+        { const cell = ws.getRow(rn).getCell(ci);
+          cell.style = Object.assign(JSON.parse(JSON.stringify(cell.style || {})), {fill: {type:'pattern', pattern:'solid', fgColor:{argb: D.reviewedFill}}}); }
+      log.push([sheet, pid, '(section)', '', '', 'marked reviewed (green)']);
+    }
+  }
+  const buf = await wb.xlsx.writeBuffer();
+  const stamp = new Date().toISOString().slice(0,16).replace(/[-:T]/g, '');
+  download(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), `organised_extraction_${stamp}.xlsx`);
+  const csv = [['Sheet','Paper','Column','Row','From','To'], ...log].map(r => r.map(x => `"${String(x ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+  showModal(`<h3>Exported</h3><p>${log.length} change(s) written to <b>organised_extraction_${stamp}.xlsx</b> (in your Downloads).</p>
+    ${problems.length ? `<p style="color:#b3261e"><b>${problems.length} change(s) not applied:</b></p><ul>${problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    <table><tr><th>Sheet</th><th>Paper</th><th>Column</th><th>Row</th><th>From</th><th>To</th></tr>${log.slice(0, 300).map(r => `<tr>${r.map(x => `<td>${esc(String(x).slice(0, 160))}</td>`).join('')}</tr>`).join('')}</table>
+    <p><button id="dlLog">Download this list (CSV)</button> <button onclick="closeModal()">Close</button></p>
+    <p class="small">Your decisions stay in this browser. If you continue with the exported workbook, load it with <b>Load workbook…</b> so the tool compares against it.</p>`);
+  $('#dlLog').onclick = () => download(new Blob(['﻿' + csv], {type:'text/csv'}), `changes_${stamp}.csv`);
+}
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+/* ---------- misc ---------- */
+function showModal(h) { $('#modalBox').innerHTML = h; $('#modal').classList.add('show'); }
+function closeModal() { $('#modal').classList.remove('show'); }
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2600); }
+function help() {
+  showModal(`<h3>How to use this</h3>
+  <ol>
+  <li><b>📂 PDFs</b>: choose the folder with the papers (any file names). Each file is matched to its paper and kept in this browser.</li>
+  <li>Pick a paper on the left. <span class="b open">Ove 3</span> = 3 suggestions to decide in Overview; <span class="b clear">Lim ·5</span> = no suggestions, 5 values not yet confirmed; <span class="b done">Ind ✓</span> = reviewed.</li>
+  <li>Each card shows the value <b>in the workbook</b>, any <b>suggested</b> value, the <b>quote</b> it comes from, and the reasoning. Click a quote to see it highlighted in the PDF.</li>
+  <li>Decide: <b>Accept suggestion</b>, <b>Keep current</b>, <b>✓ Correct</b> (for values with no suggestion), <b>Edit…</b> (type your own), or <b>Unsure</b> (nothing changes; add a note). Click a choice again to undo it.</li>
+  <li>New rows the extraction found (missing variables or limitations) are blue: <b>Add this row</b> or <b>Don't add</b>. You can edit them first.</li>
+  <li>When a section is done, click <b>Mark section reviewed</b>: on export its rows are coloured green, like the ones you coloured yourself.</li>
+  <li><b>⬇ Export xlsx</b> writes a new organised_extraction.xlsx with every accepted or edited value, added and removed rows and the green colouring. A list of changes is shown and can be downloaded.</li>
+  </ol>
+  <p><b>Statuses</b>: <span class="chip match">Matches</span> the value agrees with the paper · <span class="chip change">Suggest change</span> · <span class="chip decide">Decision needed</span> (a judgement call; see the reasoning) · <span class="chip add">Add</span> · <span class="chip remove">Remove</span>. <span class="chip basis">Stated</span> = the paper says it directly; <span class="chip basis">Inferred</span> = a judgement.</p>
+  <p><b>Your work is saved automatically</b> in this browser. Use <b>Save progress</b> for a backup file or to move to another computer.</p>
+  <p class="small">Built ${esc(D.built)} from organised_extraction.xlsx. Values are checked against the workbook at export: if a cell changed in the meantime, that change is skipped and listed.</p>
+  <p><button onclick="closeModal()">Close</button></p>`);
+}
+$('#btnHelp').onclick = help;
+$('#btnPdf').onclick = () => showModal(`<h3>Add PDFs</h3><p>Choose the folder that holds the papers, or select the PDF files themselves.</p><p><button class="primary" onclick="closeModal();$('#fPdf').click()">Choose folder…</button> <button onclick="closeModal();$('#fPdfFiles').click()">Choose files…</button> <button onclick="closeModal()">Cancel</button></p>`);
+$('#fPdf').onchange = e => PDF.add(e.target.files);
+$('#fPdfFiles').onchange = e => PDF.add(e.target.files);
+$('#btnWb').onclick = () => $('#fWb').click();
+$('#fWb').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const buf = new Uint8Array(await f.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  WB_B64 = btoa(bin); WB_NAME = f.name; $('#wbInfo').textContent = 'Exports into: ' + WB_NAME;
+  toast('Export will now apply your decisions to ' + f.name);
+};
+$('#btnSave').onclick = () => download(new Blob([JSON.stringify(S, null, 1)], {type:'application/json'}), `triage_progress_${new Date().toISOString().slice(0,10)}.json`);
+$('#btnLoad').onclick = () => $('#fProg').click();
+$('#fProg').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { S = Object.assign({dec:{}, edits:{}, reviewed:{}, added:{}}, JSON.parse(await f.text())); save(); renderSide(); renderMid(); toast('Progress loaded'); } catch (err) { alert('Not a progress file'); } };
+$('#btnExport').onclick = () => exportXlsx().catch(e => { console.error(e); alert('Export failed: ' + e.message); });
+$('#zIn').onclick = () => PDF.zoom(1.2); $('#zOut').onclick = () => PDF.zoom(1/1.2);
+$('#wbInfo').textContent = 'Exports into: ' + WB_NAME;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+renderSide(); renderMid(); renderProgress();
+PDF.init().catch(e => { console.error(e); $('#pages').innerHTML = '<div class="placeholder">The PDF viewer could not start in this browser: ' + esc(e.message) + '</div>'; });
+</script>
+</body>
+</html>
