@@ -81,17 +81,14 @@ for name, defn, meas, q in [
     nv(name, "Control", defn, meas, q, "p.8–9",
        "Member-level variable entered in all probit models; effects are not discussed (the paper focuses on organisational factors), so Control and Other.")
 
-p.lim("Lim", 1, quote="This study’s limitations represent avenues for future research", loc="p.15")
-p.lim("Lim", 2, quote="Second, this research is", loc="p.16")
-p.lim("Lim", 3, quote="Also, the fit", loc="p.16")
-p.lim("Lim", 4, quote="Third, respondents were asked to make discrete", loc="p.16")
+p.lim("Lim", 1, quote="the cross-sectional nature of the data does not allow examining how changes in organizational", loc="p.15")
+p.lim("Lim", 2, quote="Second, this research is limited to football and track and field clubs within one German state", loc="p.16")
+p.lim("Lim", 3, quote="Also, the fit between responding clubs and members and the resulting sample size of the member survey could have been higher", loc="p.16")
+p.lim("Lim", 4, quote="Third, respondents were asked to make discrete choices and report their preferences for either WTV or WTP", loc="p.16")
 p.lim("Lim", 5, quote="Fourth, this study only included some facets of organizational culture.", loc="p.16")
-p.lim("FR", 1, quote="future studies should apply this research design to other sports and regions to confirm or", loc="p.16")
-p.lim("FR", 2, quote="Another avenue for future", loc="p.16")
-p.lim("FR", 3, quote="Future studies should examine the role of consumerism and service orientation", loc="p.16")
-p.lim("FR", 4, quote="This study’s limitations represent avenues for future research", loc="p.15", basis="Inferred",
-      why="Implied rather than stated: the authors introduce the limitations as 'avenues for future research', and the first is the cross-sectional data. Keep, or Remove if you only want explicit recommendations.")
-p.lim_new("Lim", "Highly engaged volunteers may have been more likely to respond and answers may be affected by social desirability, so the representativeness of the member sample cannot be judged",
-          quote="suggesting that highly engaged volunteers", loc="p.12", basis="Stated",
-          why="Stated in the results (p.12), not the limitations paragraph.")
+p.lim("FR", 1, quote="future studies should apply this research design to other sports and regions to confirm or challenge the present findings", loc="p.16")
+p.lim("FR", 2, quote="Another avenue for future research is to study whether a combination of WTV and WTP would be an option for club members", loc="p.16")
+p.lim("FR", 3, quote="Future studies should examine the role of consumerism and service orientation in individual decisions related to WTV and WTP", loc="p.16")
+p.lim("FR", 4, quote="This study’s limitations represent avenues for future research", loc="p.15", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (Conclusion, pp.15–16): they never recommend longitudinal data; the point is inferred from 'limitations represent avenues for future research' plus the cross-sectional limitation (Lim1).")
 p.save()

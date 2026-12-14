@@ -56,9 +56,11 @@ p.v(18, quote="Additionally, individual-level controls are included", loc="p.5",
     definition="Member-level control variables (metric, dummy and ordinal; Table 1)",
     why="NAME: the current text is cut off after 'own children in clu'; the full list of 16 controls is completed from p.5. DEFINITION added. Measure is mixed; left as is.")
 
-p.lim("Lim", 1, quote="as this study investigates a sample of North-Rhine", loc="p.10")
-p.lim("Lim", 2, quote="further levels of potential relevance for", loc="p.11")
-p.lim("FR", 1, quote="state-level factors) were not considered but should be", loc="p.11")
-p.lim("FR", 2, quote="Technically, MLM", loc="p.11")
-p.lim("FR", 3, quote="apply MLM to a greater extent as this procedure", loc="p.2", why="From the introduction, not the limitations paragraph.")
+S = "Conclusion, limitations paragraph ('The conducted research has some shortcomings'), pp.334-335."
+p.lim("Lim", 1, quote="as this study investigates a sample of North-Rhine Westphalian nonprofit football and track and field clubs", loc="p.334", why=S)
+p.lim("Lim", 2, quote="Second, further levels of potential relevance for individual voluntary engagement", loc="p.335", why=S)
+p.lim("FR", 1, quote="were not considered but should be taken into account in future studies", loc="p.335", why=S)
+p.lim("FR", 2, quote="Technically, MLM with more than two levels of data are possible, which would enhance our understanding of higher level determinants", loc="p.335", why=S)
+p.lim("FR", 3, quote="apply MLM to a greater extent as this procedure", loc="p.325", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (conclusion, pp.334-335); taken from the introduction (p.325).")
 p.save()

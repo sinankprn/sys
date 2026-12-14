@@ -71,18 +71,15 @@ p.v(32, quote="(< 20,000 inhabitants; 1 = yes)", loc="p.734", dim="External", me
     definition="Community size: small (< 20,000 inhabitants), medium (20,000–100,000; reference), large (> 100,000 inhabitants)",
     why="DIMENSION: grouped with the external factors by the authors, and community size is External in paper 25 (reviewed). MEASURE: three size bands entered as dummies. DEFINITION: sample means removed, reference category added.")
 
-p.lim("Lim", 1, quote="Since this study was the first of its kind in the European football context", loc="p.741")
-p.lim("Lim", 2, quote="the response rate is relatively low compared to other", loc="p.741")
-p.lim("Lim", 3, quote="of subjective measures might be considered as a limitation", loc="p.741")
-p.lim("Lim", 4, quote="carry the risk of social desirability", loc="p.741")
-p.lim("Lim", 5, quote="therefore, we relied on gender proxies to analyse gender effects", loc="p.741")
-p.lim("Lim", 6, quote="occur with regard to societal functions", loc="p.741")
-p.lim("FR", 1, quote="Next to addressing the described short-comings", loc="p.741")
-p.lim("FR", 2, quote="and deep level) on the fulfilment of societal functions", loc="p.741")
-p.lim("FR", 3, quote="sports. Future studies might consider using panel data", loc="p.741", why="FR3 comes from the same sentence as FR2 ('in VSCs offering different team and/or individual sports').")
-p.lim("FR", 4, quote="Future studies might consider using panel data in order to analyse how a VSC’s commitment on", loc="p.741")
-p.lim_new("Lim", "The sample cannot be claimed to be representative of grassroots football clubs in each country, as no comparative data were available for Poland and Italy",
-          quote="Thus, it cannot be claimed that the sample is representative of the grassroots football club", loc="p.732", why="Stated in the data section, not the limitations section.")
-p.lim_new("Lim", "Proxy variables for gender cannot explain why women change board dynamics, so the link between female board representation and outcomes is only partly opened",
-          quote="Our measure of gender diversity", loc="p.740", basis="Inferred", why="Stated in the discussion. Close to Lim5; 'Don't add' if you see it as the same point.")
+# Limitations: only from 'Limitations and future research' (p.741); nothing inferred (CODEBOOK L5).
+p.lim("Lim", 1, quote="Since this study was the first of its kind in the European football context, our results need to be generalized with caution", loc="p.741")
+p.lim("Lim", 2, quote="the response rate is relatively low compared to other studies in the VSC context", loc="p.741")
+p.lim("Lim", 3, quote="the inclusion of subjective measures might be considered as a limitation", loc="p.741")
+p.lim("Lim", 4, quote="Surveys were mainly completed by one board member, and his/her respective assessment might not reflect the general club's opinion", loc="p.741")
+p.lim("Lim", 5, quote="It was also not possible to ask for individual (gender) identities, and, therefore, we relied on gender proxies", loc="p.741")
+p.lim("Lim", 6, quote="this study is based on cross-sectional data; therefore, no information could be deduced about whether dynamic changes over time", loc="p.741")
+p.lim("FR", 1, quote="Next to addressing the described short-comings, potential topics for future research include", loc="p.741")
+p.lim("FR", 2, quote="the comparison of further dimension of board diversity (at the surface and deep level) on the fulfilment of societal functions", loc="p.741")
+p.lim("FR", 3, quote="on the fulfilment of societal functions in VSCs offering different team and/or individual sports", loc="p.741", why="Same sentence as FR2.")
+p.lim("FR", 4, quote="Future studies might consider using panel data in order to analyse how a VSC's commitment on wider societal functions changes over time", loc="p.741")
 p.save()

@@ -70,12 +70,13 @@ p.v_new({"I3": "Descriptive only", "I4": "Other", "I5": "compensation", "I6": "C
         quote="Club should receive financial compensation for various", loc="p.33", basis="Inferred",
         why="Listed with the control variables in Table 4 but not entered in the models (Tables 6–7), so Descriptive only. 'Don't add' if you only want modelled variables.")
 
-p.lim("Lim", 1, quote="As the study is rather explorative in nature", loc="p.40")
-p.lim("Lim", 2, quote="surveys were mainly completed by one board member", loc="p.40")
-p.lim("Lim", 3, quote="carries the risk of (social) desirability", loc="p.40")
-p.lim("Lim", 4, quote="Moreover, this study is based on cross-sectional data.", loc="p.40")
-p.lim("FR", 1, quote="Future studies should control for such social desirability", loc="p.40")
-p.lim("FR", 2, quote="across different countries, and how engagement levels change over time", loc="p.41")
+# Limitations: no dedicated section; the limitations paragraph at the end of the discussion (pp.40-41). Nothing inferred (CODEBOOK L5).
+p.lim("Lim", 1, quote="As the study is rather explorative in nature, it is possible that further, potentially important, predictors", loc="p.40")
+p.lim("Lim", 2, quote="surveys were mainly completed by one board member, and his or her assessment might not reflect the general club's opinion", loc="p.40")
+p.lim("Lim", 3, quote="The perspective of one respondent, moreover, carries the risk of (social) desirability to present the respective club", loc="p.40")
+p.lim("Lim", 4, quote="Moreover, this study is based on cross-sectional data. Therefore, no information about whether engagement levels for refugees have changed", loc="p.40")
+p.lim("FR", 1, quote="Future studies should control for such social desirability by employing instruments such as the", loc="p.40")
+p.lim("FR", 2, quote="potential topics for future research include the comparison of refugee engagement", loc="p.40")
 p.lim("FR", 3, quote="across different countries, and how engagement levels change over time", loc="p.41")
-p.lim("FR", 4, quote="sustainability of integration, remains to be empirically evaluated with larger samples", loc="p.41")
+p.lim("FR", 4, quote="which concerns the quality and sustainability of integration, remains to be empirically evaluated with larger samples", loc="p.41")
 p.save()

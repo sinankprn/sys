@@ -55,13 +55,14 @@ p.v(17, quote="the following individual-level controls are included: age, gender
     status="Suggest change", basis="Stated",
     why="NAME: the row lists only 5 of the 15 individual-level controls in Table 1; the others (VOL_ADMIN, VOL_COACH, VOL_REF, FOOTBALL, TRACKFIELD, IDENTIFY, SATISFY, UTILIZATION, COMPETITION, SCEN_POS) are also in every model. Measure stays as it is (mixed types; there is no 'mixed' option).")
 
-p.lim("Lim", 1, quote="generalization of results to other sports", loc="p.276")
-p.lim("Lim", 2, quote="as clubs are also nested in other ecological", loc="p.276")
-p.lim("Lim", 3, quote="future studies could extend the cross-sectional design employed in this research", loc="p.276")
-p.lim("Lim", 4, quote="The representativeness of the sample is difficult to judge", loc="p.272")
-p.lim("Lim", 5, quote="many clubs in the sample are represented by only one", loc="p.269",
-    why="Stated in the methods; the authors say single-member groups are not problematic but run a robustness check (clubs with at least three respondents, Table 5).")
-p.lim("FR", 1, quote="Applying this research", loc="p.276")
-p.lim("FR", 2, quote="future research could investigate the influence", loc="p.276")
-p.lim("FR", 3, quote="of panel data to examine how changes in organizational capacity affect individual", loc="p.276")
+S = "Limitations paragraph at the end of the discussion ('This research has some limitations'), p.276."
+N = "Not stated where the authors discuss limitations/future research (limitations paragraph, p.276); taken from the {} (p.{})."
+p.lim("Lim", 1, quote="First, generalization of results to other sports and regions must be made with caution", loc="p.276", why=S)
+p.lim("Lim", 2, quote="as clubs are also nested in other ecological systems, such as states and countries", loc="p.276", why=S)
+p.lim("Lim", 3, quote="future studies could extend the cross-sectional design employed in this research", loc="p.276", why=S)
+p.lim("Lim", 4, quote="The representativeness of the sample is difficult to judge", loc="p.272", status="Remove", why=N.format("method / sample description", 272))
+p.lim("Lim", 5, quote="many clubs in the sample are represented by only one", loc="p.269", status="Remove", why=N.format("method / data description", 269))
+p.lim("FR", 1, quote="Applying this research design to another context would allow for the identification of differences and similarities", loc="p.276", why=S)
+p.lim("FR", 2, quote="future research could investigate the influence of additional levels on individual WTP for memberships", loc="p.276", why=S)
+p.lim("FR", 3, quote="of panel data to examine how changes in organizational capacity affect individual", loc="p.276", why=S)
 p.save()

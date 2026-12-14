@@ -47,15 +47,25 @@ p.v(13, quote="GDP per capita (2016, $)", loc="p.12", dim="External", definition
 p.v(14, quote="clubs on the lower level", loc="p.12", measure="Categorical / ordinal bands",
     why="MEASURE: country is a grouping (random intercept for 9 countries), not a count.")
 
-p.lim("Lim", 1, quote="it is less useful for understanding nuances and", loc="p.18")
-p.lim("Lim", 2, quote="We were able to include data on GDP in our multivariate", loc="p.18", why="Lim2: the low number of countries is given as the reason in the methods (p.12).")
-p.lim("Lim", 3, quote="An unresolved challenge in these types of analyses is the direction of effects.", loc="p.18")
-p.lim("Lim", 4, quote="We report the findings from this study as if they are valid for Europe", loc="p.18")
-p.lim("Lim", 5, quote="larger clubs were more inclined to reply to the survey than smaller clubs", loc="p.9", why="Stated in the data section, not the limits section.")
-p.lim("Lim", 6, quote="Problems are social constructs", loc="p.19")
-p.lim("FR", 1, quote="qualitative interviews and observations", loc="p.18")
-p.lim("FR", 2, quote="more information on national levels (civil society traditions, political", loc="p.18")
-p.lim("FR", 3, quote="Longitudinal data could help the understanding of such challenges.", loc="p.18")
-p.lim("FR", 4, quote="Future studies need a more global approach", loc="p.19")
-p.lim("FR", 5, quote="What interests make clubs communicate some problems at the cost of others?", loc="p.19")
+S = "Section 6.3 'Limits and Future Research Directions', pp.18-19."
+p.lim("Lim", 1, quote="However, it is less useful for understanding nuances and the intricate social mechanisms behind some of the correlations described", loc="p.18", why=S)
+p.lim("Lim", 2, quote="We were able to include data on GDP in our multivariate analyses, but more information on national levels", loc="p.18",
+      sug="Only GDP was included at the national level; more national information (civil society traditions, political organisation, sport systems) was not available",
+      why=S + " The section names GDP as the only national data; the 'small number of countries' reason is from the methods (p.12), so it is dropped from the point.")
+p.lim("Lim", 3, quote="An unresolved challenge in these types of analyses is the direction of effects.", loc="p.18",
+      sug="Direction of effects unresolved (e.g. whether social success helps volunteer recruitment or the reverse)",
+      why=S + " The section does not say 'cross-sectional'; the wording now follows the authors.")
+p.lim("Lim", 4, quote="We report the findings from this study as if they are valid for Europe", loc="p.18", why=S)
+p.lim("Lim", 5, quote="larger clubs were more inclined to reply to the survey than smaller clubs", loc="p.9", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (section 6.3, pp.18-19); taken from the data section (p.9).")
+p.lim("Lim", 6, quote="Problems are social constructs, both when it comes to the facts they are based on", loc="p.19", why=S)
+p.lim("FR", 1, quote="making it possible to go more in detail concerning how clubs experience and ascribe meaning to their situations", loc="p.18", why=S + " Calls for qualitative interviews and observations.")
+p.lim("FR", 2, quote="more information on national levels (civil society traditions, political organization and sport systems) could also help", loc="p.18", why=S)
+p.lim("FR", 3, quote="Longitudinal data could help the understanding of such challenges.", loc="p.18", why=S)
+p.lim("FR", 4, quote="Future studies need a more global approach with more", loc="p.19", why=S)
+p.lim("FR", 5, quote="What interests make clubs communicate some problems at the cost of others?", loc="p.19", why=S)
+p.lim_new("FR", "Complementary research with specific data and improved analyses to uncover the social mechanisms behind the findings",
+          quote="this would require complementary research (specific data, improved analyses) along the lines we have followed in this study", loc="p.18", why=S)
+p.lim_new("FR", "Understand how the interpretation of survey questions varies between nations and between sports",
+          quote="one should also aim to understand better variations in interpretations of questions both between nations and between", loc="p.19", why=S)
 p.save()

@@ -57,13 +57,11 @@ p.v(19, quote="we included several individual-level", loc="p.313",
     status="Suggest change",
     why="NAME: the current text is cut off ('own childre') and misses six controls from Table 1 (CHILD, FRIENDS, EVENTS, MEMBYEARS, UTILIZATION, SPORT, COMPETITION). Full list from Table 1.")
 
-p.lim("Lim", 1, quote="First, nonresponse bias could be an issue", loc="p.318")
-p.lim("Lim", 2, quote="the individual-level response rate could not be calculated because of the sampling procedure", loc="p.318")
-p.lim("Lim", 3, quote="since the focus was on football and track and ﬁeld clubs and their members", loc="p.318")
-p.lim("FR", 1, quote="Future research should add more levels to the presented two-level", loc="p.318")
-p.lim("FR", 2, quote="to other sports clubs would allow identifying potential differences", loc="p.318")
-p.lim("FR", 3, quote="Another avenue for future studies is to examine whether and how organizational capacity affects volunteers in different roles", loc="p.318")
-p.lim_new("Lim", "Volunteers were probably over-represented among respondents because they are more engaged and interested in the topic, which may explain the high share of volunteers in the sample",
-          quote="The relatively high share of volunteers in both subsamples might be explained", loc="p.314", basis="Inferred",
-          why="Stated in the descriptive results (85% of respondents volunteer), not the limitations paragraph; a self-selection issue. 'Don't add' if you only take points from the limitations section.")
+S = "Limitations paragraph at the end of the discussion ('This study has some limitations'), p.318."
+p.lim("Lim", 1, quote="First, nonresponse bias could be an issue, although mitigation strategies were applied to the extent possible", loc="p.318", why=S)
+p.lim("Lim", 2, quote="the individual-level response rate could not be calculated because of the sampling procedure", loc="p.318", why=S)
+p.lim("Lim", 3, quote="since the focus was on football and track and ﬁeld clubs and their members", loc="p.318", why=S)
+p.lim("FR", 1, quote="Future research should add more levels to the presented two-level framework in an effort to provide a more holistic modeling", loc="p.318", why=S)
+p.lim("FR", 2, quote="an application of multi-level modeling to other sports clubs would allow identifying potential differences and similarities across sports", loc="p.318", why=S)
+p.lim("FR", 3, quote="Another avenue for future studies is to examine whether and how organizational capacity affects volunteers in different roles", loc="p.318", why=S)
 p.save()

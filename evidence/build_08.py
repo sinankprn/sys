@@ -93,7 +93,4 @@ p.lim("FR", 2, quote="real changes in membership numbers, volunteers, employees,
 p.lim("FR", 3, quote="received support during the crisis (e.g., financial aid or consultancy by public institutions or sports associations)", loc="p.21")
 p.lim("FR", 4, quote="implemented measures as reactions to the crisis", loc="p.21")
 p.lim("FR", 5, quote="whether clubs that were already better positioned digitally before the pandemic were better able to cope with the crisis", loc="p.21")
-p.lim_new("FR", "Examine clubs' readiness to adapt and change in crises so that they become more resilient to unexpected external shocks",
-          quote="it is necessary to further examine sports clubs’ readiness to adapt and potentially change in situations of crises", loc="p.20",
-          why="Stated in the implications section (5.1), not the limitations section, but it is a call for further research.")
 p.save()

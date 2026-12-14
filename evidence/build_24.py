@@ -60,12 +60,20 @@ p.v_new({"I3": "Descriptive only", "I4": "Other", "I5": "Concrete efforts by tar
          "I6": "Promotion, lowering financial barriers, lowering social/cultural barriers, facilitating integration and a specific sports offer, for people in poverty, people with a mental or physical/sensory disability, people with a different ethnic-cultural background and elderly people", "I7": D},
         quote="Table 5 Concrete efforts (% yes) of sports clubs regarding diversity and social inclusion", loc="p.322", why="RQ1 descriptive items (Table 5) for all target groups; the sheet only has the poverty outcomes (V1, V2).")
 
-p.lim("Lim", 1, quote="the large number of missing values on the dependent variable", loc="p.330")
-p.lim("Lim", 2, quote="desirable responding may have had an impact on the results as well", loc="p.330")
-p.lim("Lim", 3, quote="study is explorative, it is possible that some important determinants were not", loc="p.330")
-p.lim("Lim", 4, quote="no information on", loc="p.330")
-p.lim("Lim", 5, quote="related to a lack of statistical power, given a relatively low number of cases (217)", loc="p.326")
-p.lim("FR", 1, quote="To investigate the impact of a club’s culture, qualitative research is", loc="p.330")
-p.lim("FR", 2, quote="Further research is needed to offer", loc="p.330")
-p.lim("FR", 3, quote="Further research is needed to", loc="p.330")
+p.lim("Lim", 1, quote="First, the large number of missing values on the dependent variable (36 %) may have inﬂuenced the results", loc="p.330")
+p.lim("Lim", 2, quote="Second, socially desirable responding may have had an impact on the results as well", loc="p.330",
+      sug="Socially desirable responding may have affected the results",
+      why="The limitations paragraph does not mention self-reporting by club representatives or external checking; that part of the wording is not stated there.")
+p.lim("Lim", 3, quote="Third, as this study is explorative, it is possible that some important determinants were not included in this study", loc="p.330")
+p.lim("Lim", 4, quote="no information on ‘organisational culture’ could be included in the analysis. The same holds for the proﬁle of volunteers and board members", loc="p.330")
+p.lim("Lim", 5, quote="The results of this study were not fully conclusive with regard to the impact of the number of volunteers", loc="p.330",
+      sug="Results not conclusive for the effect of the number of volunteers and of partnerships (financial and otherwise) with local sports authorities",
+      why="Stated in the limitations paragraph (p.330). The 'lack of statistical power, 217 cases' explanation comes from the results (p.326), not from where the authors discuss limitations.")
+p.lim("FR", 1, quote="To investigate the impact of a club’s culture, qualitative research is more suitable", loc="p.330",
+      sug="Examine the impact of club culture, preferably with qualitative research",
+      why="The limitations paragraph does not give 'culture of similarity vs. diversity' as an example.")
+p.lim("FR", 2, quote="The same holds for the proﬁle of volunteers and board members. Further research is needed to offer additional clariﬁcation in this regard", loc="p.330",
+      sug="Further research on organisational culture and on the profile of volunteers and board members",
+      why="The paragraph asks for further clarification on culture and on the profile of volunteers and board members; 'motivation and capacities' and 'predictors of inclusionary efforts' are not stated.")
+p.lim("FR", 3, quote="Further research is needed to corroborate (or contradict) the ﬁndings of this study in this regard", loc="p.330")
 p.save()

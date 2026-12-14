@@ -74,16 +74,23 @@ p.v_new({"I3": "Descriptive only", "I4": "Other", "I5": "Origin of the most mean
          "I6": "Whether the most meaningful initiative to increase female players/leaders originated from the club or from an external source (Council, State Sport Association)", "I7": "Categorical / ordinal bands"},
         quote="originated from their club rather than from an external source", loc="p.8", basis="Inferred", why="Measured for the 16 clubs responding to the Policy; not in the sheet. Optional.")
 
-p.lim("Lim", 1, quote="Broad conceptualizations of capacity and readiness to", loc="p.16")
-p.lim("Lim", 2, quote="The sample was limited to survey data from 20 sport clubs", loc="p.16")
-p.lim("Lim", 3, quote="interpreted with caution", loc="p.11", why="Stated in the results (correlations), not the limitations paragraph.")
-p.lim("FR", 1, quote="there is merit in the investigation of more", loc="p.16")
-p.lim("FR", 2, quote="Further, an exploratory approach may uncover", loc="p.16")
-p.lim("FR", 3, quote="capacity building process in specific cases", loc="p.16")
+# Limitations: only from the limitations paragraph in the discussion ("While the findings are enlightening, there are some limitations", p.842, PDF p.16)
+p.lim("Lim", 1, quote="Broad conceptualizations of capacity and readiness to build were used in the current study", loc="p.16",
+      sug="Broad conceptualisations of capacity and readiness to build were used",
+      why="The limitations paragraph says only that broad conceptualisations were used; 'a single item per dimension' is not stated there.")
+p.lim("Lim", 2, quote="The sample was limited to survey data from 20 sport clubs", loc="p.16",
+      sug="Small sample: survey data from only 20 sport clubs, too few for statistical comparisons",
+      why="The paragraph names the 20-club sample and says a larger sample is required to enable statistical comparisons; it does not mention the correlation results.")
+p.lim("Lim", 3, quote="interpreted with caution", loc="p.11", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (limitations paragraph, p.842); taken from the results (correlations).")
+p.lim("FR", 1, quote="there is merit in the investigation of more nuanced indicators of these concepts", loc="p.16")
+p.lim("FR", 2, quote="Further, an exploratory approach may uncover additional and alternative aspects of capacity and readiness to build capacity", loc="p.16")
+p.lim("FR", 3, quote="more indepth, as well as longitudinal, investigation of the capacity building process in specific cases", loc="p.16")
 p.lim("FR", 4, quote="readiness and efforts to address other social inequities and in other leisure activity-based", loc="p.16")
-p.lim("FR", 5, quote="future research may also identify the year clubs were founded", loc="p.16")
-p.lim("FR", 6, quote="is there a significant difference between capacity needs for", loc="p.16")
-p.lim("FR", 7, quote="future research should seek to further understand the capacity", loc="p.16")
+p.lim("FR", 5, quote="future research may also identify the year clubs were founded to determine if capacity and readiness", loc="p.16")
+p.lim("FR", 6, quote="is there a significant difference between capacity needs for implementing initiatives to increase girls and women", loc="p.16")
+p.lim("FR", 7, quote="future research should seek to further understand the capacity dynamics associated with initiatives", loc="p.16")
 p.lim_new("FR", "Use a larger sample to examine more robustly whether club characteristics are associated with capacity for gender equity and readiness to build",
-          quote="a larger sample may also permit a more robust examination of whether", loc="p.16", why="A separate point from FR6 (which covers differences between needs and readiness dimensions).")
+          quote="a larger sample may also permit a more robust examination of whether various club characteristics are associated", loc="p.16",
+          why="Stated in the limitations paragraph; a separate point from FR6 (which covers differences between needs and readiness dimensions).")
 p.save()

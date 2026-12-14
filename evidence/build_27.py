@@ -66,19 +66,19 @@ p.v_new({"I3": "Outcome (DV)", "I4": "Other", "I5": "Structure of members",
         quote="twins with regard to the gender and age structure of members, organizational capacity, and organizational problems", loc="p.29",
         why="Compared in the matched-pairs ANOVAs (Table 2) but not in the sheet.")
 
-p.lim("Lim", 1, quote="The item is only a simple measure that does not give information about", loc="p.32")
-p.lim("Lim", 2, quote="this study was focusing on the organizational perspective", loc="p.32")
-p.lim("Lim", 3, quote="only the number and types of", loc="p.32")
-p.lim("Lim", 4, quote="it is still not optimal", loc="p.32")
-p.lim("Lim", 5, quote="A fourth limitation is", loc="p.32")
+p.lim("Lim", 1, quote="The item is only a simple measure that does not give information about the types of disabilities and the level of support needs", loc="p.32")
+p.lim("Lim", 2, quote="this study was focusing on the organizational perspective only and not on the needs, interests, and desires of those persons with a disability", loc="p.32")
+p.lim("Lim", 3, quote="Second, only the number and types of sports was measured in the questionnaire, not the number of programs per sport", loc="p.32")
+p.lim("Lim", 4, quote="it is still not optimal. It could still be that other factors not controlled in the analysis are responsible for the evident differences", loc="p.32")
+p.lim("Lim", 5, quote="A fourth limitation is that it was not assessed whether the strategic policy was related to disability sport", loc="p.32")
 p.lim("Lim", 6, quote="the ﬁndings of this study can only be generalized with caution", loc="p.33")
-p.lim("FR", 1, quote="Future research should look at the organizational", loc="p.33")
-p.lim("FR", 2, quote="Another avenue for future research is to improve the measures for the organizational capacity disability sport", loc="p.33")
-p.lim("FR", 3, quote="researchers are encouraged to control for size effects in", loc="p.33")
-p.lim_new("Lim", "The member structure refers to the whole club, as the survey did not distinguish the disability sport division",
-          quote="The survey did not distinguish between different divisions in a", loc="p.29", basis="Inferred", why="Stated in the results, not the limitations paragraph.")
-p.lim_new("Lim", "No information on whether relationships were formed because of disability sport or other sports in the club",
-          quote="However, the data do not contain any information about whether the", loc="p.31", basis="Inferred", why="Stated in the results, not the limitations paragraph.")
+p.lim("FR", 1, quote="Future research should look at the organizational capacity and organizational problems of disability sport clubs in other countries", loc="p.33")
+p.lim("FR", 2, quote="Another avenue for future research is to improve the measures for the organizational capacity disability sport clubs", loc="p.33")
+p.lim("FR", 3, quote="researchers are encouraged to control for size effects in future studies and utilize adequate procedures when a small sub-sample is compared", loc="p.33")
 p.lim_new("FR", "Investigate why a higher share of members taking part in social events reduces facility availability problems",
-          quote="Yet, the reason behind this effect is unclear and needs", loc="p.32", why="A call for research in the discussion.")
+          quote="Yet, the reason behind this effect is unclear and needs further investigation.", loc="p.32",
+          why="Explicit call for further investigation in the Discussion.")
+p.lim_new("FR", "More research on providers of disability sport, and on disability sport clubs in particular",
+          quote="The limited body of research on providers of disability sport in general and speciﬁcally on disability sport clubs suggests a pressing need", loc="p.33",
+          why="Explicit call for research in the Conclusion.")
 p.save()

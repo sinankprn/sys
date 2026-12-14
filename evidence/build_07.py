@@ -81,24 +81,24 @@ p.v(34, quote="the geographical catchment area, understood as the local area for
 p.v(35, quote="the regional branches of DGI were instructed to match the nonparticipating VSCs to the participating VSCs according to readiness to change", loc="p.4", status="Remove", basis="Inferred",
     why="Readiness to change was never measured: consultants were only asked to match on it, and the authors say it could not be checked. Suggest removing it as a variable (it is covered as a limitation). Keep it if you want matching criteria listed even when unmeasured.")
 
-# Limitations
+# Limitations: only from "Limitations and Implications for Future Studies on OC Building" (p.450, PDF p.11)
+SEC = "Not stated where the authors discuss limitations/future research (Limitations and Implications for Future Studies on OC Building, p.450); "
 p.lim("Lim", 1, quote="our design could have benefitted from questionnaires having been sent to both participating and", loc="p.11")
 p.lim("Lim", 2, quote="the VSCs cannot be randomly assigned", loc="p.11")
-p.lim("Lim", 3, quote="it proved more difficult to precisely match the VSCs according to the two other criteria", loc="p.4", basis="Inferred",
-      why="Stated in the methods rather than the limitations section; the authors add that 'this uncertainty should be considered when interpreting the results' (p.4).")
-p.lim("Lim", 4, quote="statistically significant results cannot generally be interpreted as significant", loc="p.7")
+p.lim("Lim", 3, quote="it proved more difficult to precisely match the VSCs according to the two other criteria", loc="p.4", status="Remove",
+      why=SEC + "taken from the method (p.443).")
+p.lim("Lim", 4, quote="statistically significant results cannot generally be interpreted as significant", loc="p.7", status="Remove",
+      why=SEC + "taken from the description of the analysis (p.446).")
 p.lim("Lim", 5, quote="It is a limitation of our study that these aspects were not fully covered by the general statements", loc="p.11")
-p.lim("Lim", 6, quote="Thus, the lack of inclusion of financial capacity is a limitation of our study.", loc="p.5")
-p.lim("Lim", 7, quote="As only four VSCs reported that they did so, we decided to exclude", loc="p.5", basis="Inferred",
-      why="A methods decision rather than a stated limitation; keep or remove as you prefer.")
-p.lim("Lim", 8, quote="the VSCs were mainly asked for an increase in the number of cooperation arrangements, not for the level of engagement", loc="p.11")
-p.lim_new("Lim", "Participating VSCs were not representative of VSCs in general: large multisport clubs were overrepresented and they were probably more ready to change than nonapplicants",
-          quote="the VSCs that applied were not representative of the population of VSCs", loc="p.3", basis="Inferred",
-          why="Selection into the programme is described in the study context and bears on generalising the results, but the authors don't list it in the limitations section.")
+p.lim("Lim", 6, quote="Similarly, the omission of financial capacity in our study is a limitation", loc="p.11")
+p.lim("Lim", 7, quote="As only four VSCs reported that they did so, we decided to exclude", loc="p.5", status="Remove",
+      why=SEC + "taken from a decision in the method (p.444).")
+p.lim("Lim", 8, quote="the VSCs were mainly asked for an increase in the number of cooperation arrangements, not for the level of engagement", loc="p.11", status="Remove",
+      why=SEC + "taken from the discussion of results, where it explains a finding rather than being named as a limitation (p.450, before the limitations section).")
 p.lim("FR", 1, quote="Ideally, survey studies are needed prior to the initiation of a club development initiative, immediately after, and", loc="p.11")
 p.lim("FR", 2, quote="study both participating and nonparticipating VSCs long term", loc="p.11")
 p.lim("FR", 3, quote="to conduct more interviews with core volunteers in VSCs to better understand how and under what", loc="p.11")
 p.lim("FR", 4, quote="to operationalize our concepts further and utilize them in survey studies", loc="p.11")
-p.lim("FR", 5, quote="the omission of financial capacity in our study is a limitation for future studies to", loc="p.11")
+p.lim("FR", 5, quote="is a limitation for future studies to address", loc="p.11")
 p.lim("FR", 6, quote="future studies are likely to benefit from locating the study of OC in a", loc="p.11")
 p.save()

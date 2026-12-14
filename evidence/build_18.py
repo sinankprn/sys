@@ -69,12 +69,21 @@ p.v(23, quote="sport dummies of the 20 most practiced sports in the sample are i
 p.v(24, quote="the models control for the federal state", loc="p.9", measure=D,
     definition="Federal state dummies (16 states), for differences in rules and regulations on prevention measures", why="DEFINITION and MEASURE added.")
 
-p.lim("Lim", 1, quote="This reduction in sample size might lead", loc="p.6", why="Stated in the methods, not a limitations section.")
-p.lim("Lim", 2, quote="the desired outcome of the", loc="p.6")
-p.lim("Lim", 3, quote="This study is limited to Germany, and the results may not be generalisable", loc="p.13")
-p.lim("FR", 1, quote="there is a strong need to monitor the dissemination of policy", loc="p.13")
-p.lim("FR", 2, quote="efforts are needed to fully activate VSCs to prevent sexual violence and safeguard children", loc="p.13")
-p.lim("FR", 3, quote="speciﬁcally target traditional clubs", loc="p.13", why="A practical recommendation for governing bodies rather than future research; kept, but you may remove it.")
-p.lim("FR", 4, quote="the question of what kinds of competencies female leaders add to a club’s capacity", loc="p.13")
-p.lim("FR", 5, quote="the present study can provide guidance to help other nations", loc="p.13")
+# Limitations: no dedicated section; the only explicit limitation is at the end of the discussion (p.13).
+# No explicit call for future research anywhere. Nothing inferred (CODEBOOK L5).
+p.lim("Lim", 1, quote="This reduction in sample size might lead to a selection bias", loc="p.6", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (no dedicated section; the discussion's limitation statement, p.13); taken from the method (data collection, p.6).")
+p.lim("Lim", 2, quote="this methodological approach must consider that the desired outcome of the protection of children in VSCs cannot be measured directly", loc="p.6", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (no dedicated section; the discussion's limitation statement, p.13); taken from the method (measures, p.6).")
+p.lim("Lim", 3, quote="This study is limited to Germany, and the results may not be generalisable to other countries", loc="p.13")
+p.lim("FR", 1, quote="this study shows that there is a strong need to monitor the dissemination of policy", loc="p.13", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (no dedicated section; the discussion's limitation statement, p.13); a conclusion about policy practice, not a call for future research.")
+p.lim("FR", 2, quote="further efforts are needed to fully activate VSCs to prevent sexual violence and safeguard children", loc="p.13", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (no dedicated section; the discussion's limitation statement, p.13); a recommendation for organised sport, not a call for future research.")
+p.lim("FR", 3, quote="help officers in sport governing bodies responsible for child protection to specifically target traditional clubs", loc="p.13", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (no dedicated section; the discussion's limitation statement, p.13); a practical recommendation for governing bodies, not future research.")
+p.lim("FR", 4, quote="this finding might raise the question of what kinds of competencies female leaders add to a club's capacity", loc="p.13", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (no dedicated section; the discussion's limitation statement, p.13); an interpretation of a result that 'might raise the question'; the authors do not call for research on it.")
+p.lim("FR", 5, quote="the present study can provide guidance to help other nations, particularly those whose national sports systems include VSCs", loc="p.13", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (no dedicated section; the discussion's limitation statement, p.13); a statement about the study's usefulness to other nations, not a call for future research.")
 p.save()

@@ -55,21 +55,26 @@ p.v(14, quote="Self-owned sport facilities", loc="p.197", definition="Whether th
 p.v(15, quote="In the case of the latter, sport clubs were asked to state whether they had to pay user fees", loc="p.195")
 p.v(16, quote="resources capacity (availability and condition of the sport facilities)", loc="p.195", definition="Perceived severity of the problems of availability and of condition of sport facilities, 1 (no problem) to 5 (a very big problem)", why="DEFINITION completed with the scale.")
 
-p.lim("Lim", 1, quote="The analysis of change", loc="p.198")
+W = "Not stated where the authors discuss limitations/future research (limitations paragraph, Discussion p.198; future-research paragraph, Conclusion p.199); "
+p.lim("Lim", 1, quote="The analysis of change was only over a short period of two years and therefore long-term changes could not be analysed", loc="p.198")
 p.lim("Lim", 2, quote="whether there was a relationship between changes in resources and the goal achievement of the club", loc="p.198")
 p.lim("Lim", 3, quote="connections between dimensions of resources can only be assumed as they could not be proven empirically", loc="p.198")
-p.lim("Lim", 4, quote="the data gave no information about the reasons for the measured changes in resources", loc="p.198")
-p.lim("Lim", 5, quote="As already", loc="p.199", why="Stated in the discussion ('network resources were a proxy for all types of required resources') and in the future research.")
-p.lim("Lim", 6, quote="capacity, has not been covered by this sport club survey", loc="p.190")
-p.lim("FR", 1, quote="Future research might provide sport clubs with insights into the connections between resources", loc="p.199")
-p.lim("FR", 2, quote="Moreover, network resources have to be speciﬁed and should not be", loc="p.199")
-p.lim("FR", 3, quote="a combination of quantitative and qualitative research designs could be", loc="p.199")
+p.lim("Lim", 4, quote="the data gave no information about the reasons for the measured changes in resources, whether the changes were detrimental for the club", loc="p.198")
+p.lim("Lim", 5, quote="As already noted network resources were a proxy for all types of required resources", loc="p.199", status="Remove",
+      why=W + "taken from a discussion remark on network resources that is not presented as a limitation (the proxy point is only implied by FR2).")
+p.lim("Lim", 6, quote="analysis of organisational capacity runs hand in hand with some limitations. The ﬁfth dimension, planning and development", loc="p.190", status="Remove",
+      why="Not stated where the authors discuss limitations/future research (Discussion p.198, Conclusion p.199); taken from the theoretical framework (p.190), where the authors call it a limitation of the capacity framework.")
+p.lim("FR", 1, quote="Future research might provide sport clubs with insights into the connections between resources and the relative", loc="p.199")
+p.lim("FR", 2, quote="Moreover, network resources have to be speciﬁed and should not be measured with proxy variables", loc="p.199")
+p.lim("FR", 3, quote="a combination of quantitative and qualitative research designs could be fruitful as reasons for developments can be better identiﬁed", loc="p.199")
 p.lim("FR", 4, quote="future research should focus on longitudinal samples because they are highly important for measuring scarcity", loc="p.199")
-p.lim_new("Lim", "Volunteers who are not club members (e.g. parents) were not taken into account",
-          quote="into account in this study", loc="p.191", basis="Inferred",
-          why="Stated in footnote 1 as a scope decision, not in the limitations paragraph; 'Don't add' if you only take the authors' stated limitations.")
-p.lim_new("FR", "Analyse the relative severity of facility problems compared with other club problems",
-          quote="however, more research is needed to analyse the relative severity of problems related to sport facilities", loc="p.199", why="A call for research in the discussion.")
-p.lim_new("FR", "Confirm whether clubs prefer increasing internal revenues over external revenues to protect their autonomy",
-          quote="More research is needed to conﬁrm this suggestion.", loc="p.198", why="A call for research in the discussion.")
+p.lim_new("FR", "Analyse the relative severity of problems with sport facilities compared with other club problems",
+          quote="however, more research is needed to analyse the relative severity of problems related to sport facilities compared to", loc="p.199",
+          why="Explicit call for research in the Discussion.")
+p.lim_new("FR", "Confirm whether clubs should increase revenues from external sources such as government funds",
+          quote="external resources (Lasby & Sperling, 2007). More research is needed to conﬁrm this suggestion.", loc="p.198",
+          why="Explicit call for research in the Discussion; 'this suggestion' follows the recommendation that organisations increase revenues from government funds.")
+p.lim_new("FR", "More research on network resources",
+          quote="However, more research is needed in the ﬁeld of network resources.", loc="p.199",
+          why="Explicit call for research in the Discussion (broader than FR2, which is about measuring network resources).")
 p.save()

@@ -53,18 +53,13 @@ p.v(15, quote="we included the lagged variables of the dependent variables in th
     definition="Value of each dependent variable two waves earlier (t-2), to track change and account for serial correlation",
     why="DEFINITION added. Measure follows each dependent variable, so 'Not stated' is kept.")
 
-p.lim("Lim", 1, quote="Each capacity dimension", loc="p.15")
+# Limitations: only from 'Limitations and future research' (p.15); nothing inferred (CODEBOOK L5).
+p.lim("Lim", 1, quote="Each capacity dimension was measured with only a few items, which reflected rather hard factors", loc="p.15")
 p.lim("Lim", 2, quote="could not be included due to the lack of information in the panel data", loc="p.15")
-p.lim("Lim", 3, quote="Second, there is a lack of information on the relationship and network", loc="p.15")
-p.lim("Lim", 4, quote="the study contained no information on", loc="p.15")
-p.lim("FR", 1, quote="Future studies should address these gaps by investigating the relationship between the", loc="p.15")
-p.lim("FR", 2, quote="the emergence of inter-organizational relationships", loc="p.15")
-p.lim("FR", 3, quote="more quantitative research should be conducted in the strategic management", loc="p.15")
-p.lim("FR", 4, quote="more empirical evidence is needed on the role of internal stimuli", loc="p.15")
-p.lim_new("Lim", "The four-year lag may be too short to detect investment in facilities such as sport halls or gyms",
-          quote="Four years might be too short to lead to such high", loc="p.13", basis="Inferred",
-          why="Raised in the discussion to explain the null facility results, not in the limitations section. 'Don't add' if you only take the limitations section.")
-p.lim_new("FR", "Investigate why competition from other clubs is negatively related to having a strategic concept",
-          quote="However, more research is needed", loc="p.14", basis="Inferred",
-          why="A call for further research in the discussion (strategy finding), not in the limitations section.")
+p.lim("Lim", 3, quote="Second, there is a lack of information on the relationship and network capacity", loc="p.15")
+p.lim("Lim", 4, quote="the study contained no information on the readiness of clubs for capacity building and the explicit strategies", loc="p.15")
+p.lim("FR", 1, quote="Future studies should address these gaps by investigating the relationship between the level of competition and further aspects", loc="p.15")
+p.lim("FR", 2, quote="the emergence of inter-organizational relationships as a strategic action to counteract competition should be addressed in future studies", loc="p.15")
+p.lim("FR", 3, quote="more quantitative research should be conducted in the strategic management processes in non-profit sport clubs", loc="p.15")
+p.lim("FR", 4, quote="more empirical evidence is needed on the role of internal stimuli in the organizational capacity building process", loc="p.15")
 p.save()

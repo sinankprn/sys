@@ -58,16 +58,14 @@ p.v_new({"I3": DO, "I4": "Other", "I5": "Direction, frequency and importance of 
          "I6": "For each capacity resource tie: direction (sent, received, reciprocated), frequency of interaction, and importance of the interaction (out of five)", "I7": "Categorical / ordinal bands"},
         quote="the direction of the", loc="p.78", basis="Stated", why="Collected and reported descriptively (p.81–82); not in the sheet. 'Don't add' if you treat these as attributes of the ties above.")
 
-p.lim("Lim", 1, quote="The first limitation to this study involves the generalizability of this data within broader sport", loc="p.87")
-p.lim("Lim", 2, quote="The focus on baseball", loc="p.87")
-p.lim("Lim", 3, quote="limitation is the lack of balanced sector representation", loc="p.88")
-p.lim("Lim", 4, quote="As a result of the pandemic, the baseball season in the Region was cancelled making data", loc="p.78",
-      why="Not in the limitations section; from the methods and results. Combines three ideas (COVID-19 data collection, 67% response rate, relationship dimension excluded); one idea per row is the codebook rule, so consider splitting with Edit.")
-p.lim("FR", 1, quote="Future research should continue to examine", loc="p.85")
-p.lim("FR", 2, quote="Future research is needed in different sport contexts", loc="p.88")
-p.lim("FR", 3, quote="research that considers what can be inferred from SNA results", loc="p.88")
-p.lim_new("Lim", "Only IORs and sector were examined; other factors (e.g. organisational size, life stage, internal resource profile) may also explain capacity ties, as the model explained 34% of the variance",
-          quote="These factors were not a focus of this study", loc="p.86", basis="Stated", why="Stated in the discussion, not the limitations section.")
-p.lim_new("FR", "Consider that not all IORs are developed for resource sharing when studying the link between IORs and organisational capacity",
-          quote="it also provides a key consideration for future studies of this", loc="p.86", basis="Stated", why="Phrased as a consideration for future studies in the discussion.")
+p.lim("Lim", 1, quote="The first limitation to this study involves the generalizability of this data within broader sport contexts", loc="p.87")
+p.lim("Lim", 2, quote="The focus on baseball may also reduce the generalizability of these results to other sport contexts", loc="p.87")
+p.lim("Lim", 3, quote="A final limitation is the lack of balanced sector representation in the findings", loc="p.88")
+p.lim("FR", 1, quote="Future research should continue to examine whether competition among the same sport is a constraint to collaborative relationships", loc="p.85",
+      why="Explicit call for future research in the Discussion (the paper has a Limitations section but no future-research section).")
+p.lim("FR", 2, quote="Future research is needed in different sport contexts before conclusions can be generalized to community sport", loc="p.88")
+p.lim("FR", 3, quote="Future research that considers what can be inferred from SNA results will also enhance our understanding of IORs", loc="p.88")
+p.lim_new("FR", "Recognise that not all inter-organisational relationships are developed for resource sharing when studying their link with organisational capacity",
+          quote="it also provides a key consideration for future studies of this nature—not all the IORs are developed for the purpose of resource sharing", loc="p.86",
+          why="Stated explicitly as a consideration for future studies in the Discussion.")
 p.save()

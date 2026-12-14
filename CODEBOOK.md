@@ -186,7 +186,7 @@ the paper's checklist. Don't create a new role.
 | L2 | Reference | As O2 | |
 | L3 | Type | Limitation / Future research | A **limitation** is a weakness the authors acknowledge. **Future research** is a direction they recommend, including when it's phrased as a gap that needs attention (e.g. "an area in need of attention"). One sentence can therefore give both a limitation row and a future-research row. |
 | L4 | No. | 1, 2, … | Order within paper and type. |
-| L5 | Point | Paraphrase in UK English | One idea per row. |
+| L5 | Point | Paraphrase in UK English | One idea per row. Only points the authors themselves state where they discuss limitations or future research: the dedicated section (e.g. "Limitations", "Limitations and future research", "Future research"), or, if there is none, the passage in the discussion/conclusion where they explicitly name a limitation or a direction for future work. Never inferred from the method, sample or results. |
 | L6 | Note | Text or blank | Where the points came from if the paper has no dedicated section. |
 
 ---
@@ -257,3 +257,4 @@ it finds exactly, so a paraphrase is flagged ✗. Colours are in
 | 2026-11-28 | I4 | 'Not capacity', 'Outputs and outcomes', 'Not grouped' and 'Other: …' merged into a single 'Other' (145 variables); 'Other: Cultural Capacity' mapped to Infrastructure and Process (17 variables, papers 6, 8, 14, 18) | User decision |
 | 2026-11-28 | I3 | Roles come from models and group-comparison tests only; correlations, factor analysis and descriptives add no role. 'Measured only' renamed 'Descriptive only' and used only when a variable has no other role. Add-on tags removed from papers 2 and 4 (44 variables); paper 9 and paper 4's club age = Descriptive only. Paper 3 keeps two roles | User decision |
 | 2026-11-20 | L3 | A gap described as needing attention counts as a future-research suggestion, even when it is also a limitation | Paper 1 checklist (L5-FR2) |
+| 2026-12-14 | L5 | Limitations and future research are taken only from where the authors discuss them (dedicated section, or explicit statements in the discussion/conclusion); nothing inferred from elsewhere in the paper. Points without such a statement are suggested for removal | User decision |
