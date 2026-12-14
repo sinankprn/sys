@@ -350,7 +350,7 @@ function paperStats(pid) {
     const finished = u.filter(x => FINISHED.has(x.st)).length;
     out[sec] = {reviewed: wasReviewed(pid, sec), marked: markedReviewed(pid, sec), items: itemsOf(pid, sec).length,
                 total: u.length, finished, n, decide: n.decide + n.add, open: n.decide + n.add + n.check};
-    out[sec].complete = out[sec].reviewed || out[sec].marked;
+    out[sec].complete = out[sec].reviewed || out[sec].marked || finished === u.length;   // every unit finished
   }
   return out;
 }
@@ -371,12 +371,16 @@ function renderSide() {
     const st = paperStats(pid);
     const allDone = Object.values(st).every(x => x.complete);
     if (f === 'todo' && allDone) continue;
-    if (f === 'done' && !Object.values(st).some(x => x.complete)) continue;
+    if (f === 'done' && !allDone) continue;          // Reviewed = every section complete
     const tot = {total:0, n:{wb:0, done:0, remove:0}};
     const badges = Object.entries(st).map(([sec, x]) => {
       const short = sec.slice(0,3);
       tot.total += x.total;
-      if (x.complete) { tot.n.wb += x.total; return `<span class="b done" title="${sec}: reviewed${x.marked && !x.reviewed ? ' (marked here)' : ' (green in the sheet)'}">${short} ✓</span>`; }
+      if (x.complete) {
+        if (x.reviewed || x.marked) tot.n.wb += x.total; else ['wb','done','remove'].forEach(k => tot.n[k] += x.n[k]);
+        const how = x.reviewed ? ' (green in the sheet)' : x.marked ? ' (marked here)' : ' (every item finished)';
+        return `<span class="b done" title="${sec}: reviewed${how}">${short} ✓</span>`;
+      }
       ['wb','done','remove'].forEach(k => tot.n[k] += x.n[k]);
       const tip = `${sec}: ${x.finished} of ${x.total} finished · ${x.n.decide} to decide · ${x.n.add} new rows · ${x.n.check} to check${x.n.unsure ? ' · ' + x.n.unsure + ' unsure' : ''}`;
       if (!x.items && !x.finished) return `<span class="b none" title="${sec}: no evidence prepared">${short} –</span>`;
