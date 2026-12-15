@@ -75,7 +75,11 @@ class Paper:
     def lim(self, kind, n, *_, quote="", loc="", sug="", status=None, basis="Stated", why=""):
         t = "Limitation" if kind == "Lim" else "Future research"
         d = self.lim_rows
-        r = d[(d.iloc[:, 2] == t) & (d.iloc[:, 3].astype(str) == str(n))].iloc[0]
+        m = d[(d.iloc[:, 2] == t) & (d.iloc[:, 3].astype(str) == str(n))] if d is not None else []
+        if not len(m):     # the row was deleted from the workbook: nothing left to check
+            print(f"  paper {self.pid}: {t} {n} is no longer in the workbook, skipped")
+            return
+        r = m.iloc[0]
         status = status or ("Suggest change" if sug else "Matches")
         self.rows.append(dict(Tag=f"L5-{kind}{n}", Section="Limitations", Field=f"{t} {n}",
                               Category="Limitations & future research", Value=str(r.iloc[4]), Suggested=sug,

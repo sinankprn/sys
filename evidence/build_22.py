@@ -50,10 +50,29 @@ p.v(14, quote="Availability of sporting facilities (1=no problem; 5=very big pro
 p.v(15, quote="Condition of sporting facilities (1=no problem; 5=very big problem)", loc="p.267", definition="Severity of problems regarding the condition of sporting facilities",
     why="DEFINITION added from Table 1.")
 p.v(16, quote="Club has a strategic policy (1=strongly disagree; 5=strongly agree)", loc="p.267")
-p.v(17, quote="the following individual-level controls are included: age, gender, income", loc="p.268",
-    name="Age, gender, net household income, education, current membership fee, voluntary engagement (administration, coach, referee), sports performed (football, track and field), identification with the club, satisfaction with the club, utilisation of club facilities/offers, competition participation, scenario type",
+# V17 bundled all individual-level controls in one row: split into one row per Table 1 variable
+p.v(17, quote="Age in years", loc="p.267", name="Age", definition="Age in years", measure="Count / amount",
     status="Suggest change", basis="Stated",
-    why="NAME: the row lists only 5 of the 15 individual-level controls in Table 1; the others (VOL_ADMIN, VOL_COACH, VOL_REF, FOOTBALL, TRACKFIELD, IDENTIFY, SATISFY, UTILIZATION, COMPETITION, SCEN_POS) are also in every model. Measure stays as it is (mixed types; there is no 'mixed' option).")
+    why="SPLIT: this row listed several individual-level controls together. Each control in Table 1 ('Individual level') becomes its own row; this one becomes AGE, and the others are suggested as new rows (V18+ onwards). All are controls in every model: 'the following individual-level controls are included: age, gender, income, education level, current membership fee, ...' (p.268).")
+IND = [  # (name, definition, measure, Table 1 quote)
+    ("Gender", "Gender of the member (1 = male)", "Binary / dummy", "Gender (1=male)"),
+    ("Net household income", "Net household income per month in 11 bands (1 = up to €500; 11 = more than €5,000)", "Categorical / ordinal bands", "Net household income per month (1=up to €500; 11=more than €5,000)"),
+    ("Education", "Highest academic degree (1 = no school degree; 7 = university degree)", "Categorical / ordinal bands", "Highest academic degree (1=no school degree; 7=university degree)"),
+    ("Current membership fee", "Current membership fee in € per month", "Count / amount", "Current membership fee (in € per month)"),
+    ("Scenario type", "Type of WTP scenario the member answered (0 = negative; 1 = positive)", "Binary / dummy", "Type of WTP scenario (0=negative; 1=positive)"),
+    ("Volunteers as administrative staff", "Member volunteers as administrative staff (1 = yes)", "Binary / dummy", "Voluntary engagement as administrative staff (1=yes)"),
+    ("Volunteers as coach", "Member volunteers as coach (1 = yes)", "Binary / dummy", "Voluntary engagement as coach (1=yes)"),
+    ("Volunteers as referee", "Member volunteers as referee (1 = yes)", "Binary / dummy", "Voluntary engagement as referee (1=yes)"),
+    ("Football", "Member plays football in the club (1 = yes)", "Binary / dummy", "Football is performed in club (1=yes)"),
+    ("Track and field", "Member does track and field in the club (1 = yes)", "Binary / dummy", "Track and field is performed in club (1=yes)"),
+    ("Identification with club", "Member's identification with the club (1 = not at all; 5 = very strong)", "Likert / rating scale", "Identification with club (1=not at all; 5=very strong)"),
+    ("Satisfaction with club", "Member's satisfaction with the club (1 = not at all; 5 = very strong)", "Likert / rating scale", "Satisfaction with club (1=not at all; 5=very strong)"),
+    ("Utilisation", "Number of days per month the member uses the club's facilities or offers", "Count / amount", "Number of days per month club facilities/offers are used"),
+    ("Competition participation", "Member takes part in competitions (1 = yes)", "Binary / dummy", "Participation in competitions (1=yes)"),
+]
+for name, definition, measure, q in IND:
+    p.v_new(dict(I3="Control", I4="Other", I5=name, I6=definition, I7=measure), quote=q, loc="p.267",
+            why="Individual-level control listed in Table 1 and in every model (p.268); split out of the old V17 row.")
 
 S = "Limitations paragraph at the end of the discussion ('This research has some limitations'), p.276."
 N = "Not stated where the authors discuss limitations/future research (limitations paragraph, p.276); taken from the {} (p.{})."
