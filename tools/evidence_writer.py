@@ -76,6 +76,7 @@ class Paper:
         t = "Limitation" if kind == "Lim" else "Future research"
         d = self.lim_rows
         m = d[(d.iloc[:, 2] == t) & (d.iloc[:, 3].astype(str) == str(n))] if d is not None else []
+        self.lim_called = True
         if not len(m):     # the row was deleted from the workbook: nothing left to check
             print(f"  paper {self.pid}: {t} {n} is no longer in the workbook, skipped")
             return
@@ -96,7 +97,7 @@ class Paper:
     def save(self):
         ev = ROOT / "evidence"
         cols = ["Tag", "Section", "Field", "Category", "Value", "Suggested", "Status", "Basis", "Quote", "Location", "Reasoning"]
-        if self.rows:
+        if self.rows or getattr(self, "lim_called", False):
             out = ev / f"paper_{self.pid:02d}.csv"
             rows = self.rows
             # Limitations-only build (no Overview rows written): keep the file's other rows as they are.

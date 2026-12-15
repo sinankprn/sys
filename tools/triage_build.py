@@ -49,14 +49,14 @@ OPTIONS = {   # allowed values (CODEBOOK.md)
     "O15": ["TRUE", "FALSE"], "O16": ["TRUE", "FALSE"], "O17": ["TRUE", "FALSE"],
     "O18": ["TRUE", "FALSE"], "O19": ["TRUE", "FALSE"], "O20": ["TRUE", "FALSE"],
     "O21": ["Yes", "Partly", "No"],
-    "I3": ["Outcome (DV)", "Predictor (IV)", "Control", "Descriptive only", "Outcome (DV); Predictor (IV)"],
     "I4": ["Human Resources Capacity", "Financial Capacity", "Infrastructure and Process Capacity",
            "Planning and Development Capacity", "Relationship and Network Capacity", "External", "Other"],
     "I7": ["Binary / dummy", "Likert / rating scale", "Ratio / percentage / share", "Count / amount",
            "Categorical / ordinal bands", "Composite index / factor", "Network ties", "Not stated"],
     "L3": ["Limitation", "Future research"],
 }
-MULTI = {  # multi-value columns, separated by "; "
+MULTI = {  # multi-value columns, separated by "; " (ticked in this order)
+    "I3": ["Outcome (DV)", "Predictor (IV)", "Control", "Descriptive only"],   # a variable can play several roles (CODEBOOK §3.1)
     "O11": ["Survey: single wave", "Survey: repeated waves (panel)", "Survey: clubs + members (multilevel)",
             "Case study", "Interviews", "Focus groups", "Mixed methods", "Social network analysis"],
     "O12": ["Online survey", "Paper survey", "Telephone survey", "Survey (mode unspecified)", "Interviews",

@@ -176,6 +176,8 @@ table.vt tr.c-wb td{background:var(--st-wb-bg)} table.vt tr.c-wb td:first-child{
 table.vt td button{font-size:12px;padding:1px 8px}
 table.vt td.fe{cursor:text;position:relative}
 table.vt td.fbtn{white-space:nowrap;text-align:right}
+.multi label{display:inline-block;margin:0 10px 3px 0;font-size:12.5px;white-space:nowrap;cursor:pointer}
+.multi input[type=text]{width:100%;box-sizing:border-box;margin-top:2px}
 table.vt td.fbtn button.on{background:var(--st-done);border-color:var(--st-done);color:#fff}
 table.vt td.fe:hover{outline:1px dashed var(--accent,#3a7bd5);outline-offset:-2px}
 table.vt td.fe .pen{visibility:hidden;float:right;color:var(--muted);font-size:12px;margin-left:6px}
@@ -672,6 +674,11 @@ function limActions(u) {
   </div><div class="edit" hidden></div>`;
 }
 function fieldInput(code, v, attrs) {
+  if (D.multi[code]) {   // tick one or more values; the text box holds the result ("; "-separated) and takes other values too
+    const cur = String(v || '').split(';').map(x => x.trim()).filter(Boolean);
+    return `<span class="multi">${D.multi[code].map(o => `<label><input type="checkbox" data-mopt="${esc(o)}" ${cur.includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}
+      <input type="text" ${attrs} value="${esc(v || '')}" placeholder="tick above, or type (separate values with ; )"></span>`;
+  }
   const opt = D.options[code];
   if (opt) return `<select ${attrs}>${['', ...opt].map(o => `<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}${v && !opt.includes(v) ? `<option selected>${esc(v)}</option>` : ''}<option value="__other">Other (type your own)…</option></select>`;
   if (code === 'I6' || code === 'L5' || code === 'L6') return `<textarea ${attrs} rows="2">${esc(v)}</textarea>`;
@@ -702,6 +709,14 @@ document.addEventListener('change', e => {
   sel.value = v; sel.dataset.prev = v;
   sel.dispatchEvent(new Event('change'));
 }, true);
+document.addEventListener('change', e => {   // multi-value tick boxes: rebuild the value in the listed order, keep typed extras
+  const box = e.target; if (!box.dataset || box.dataset.mopt == null) return;
+  const wrap = box.closest('.multi'), txt = wrap.querySelector('input[type=text]');
+  const opts = [...wrap.querySelectorAll('[data-mopt]')], known = opts.map(o => o.dataset.mopt);
+  const extra = txt.value.split(';').map(x => x.trim()).filter(x => x && !known.includes(x));
+  txt.value = [...opts.filter(o => o.checked).map(o => o.dataset.mopt), ...extra].join('; ');
+  txt.dispatchEvent(new Event('change'));
+});
 document.addEventListener('focusin', e => { if (e.target.tagName === 'SELECT') e.target.dataset.prev = e.target.value; });
 const itemById = id => D.items.find(i => i.id === id);
 function setDec(id, patch) { S.dec[id] = Object.assign(S.dec[id] || {}, patch); }
@@ -804,7 +819,7 @@ function wireMid() {
       const k = cellKey(c.sheet, c.pid, c.row, c.code);
       const v = k in S.edits ? S.edits[k] : c.cur;
       box.hidden = false;
-      box.innerHTML = fieldInput(c.code, v, 'class="ed"') + (D.multi[c.code] ? `<div class="small">Separate several values with “; ”. Usual values: ${D.multi[c.code].map(esc).join(' · ')}</div>` : '') +
+      box.innerHTML = fieldInput(c.code, v, 'class="ed"') + (D.multi[c.code] ? `<div class="small">Tick every value that applies (written in this order, separated by “; ”).</div>` : '') +
         `<div class="acts"><button class="primary" data-x="ok">Use this value</button><button data-x="reset">Back to workbook value</button><button data-x="cancel">Cancel</button></div>`;
       box.querySelector('[data-x=ok]').onclick = () => {
         const nv = box.querySelector('.ed').value;
@@ -850,7 +865,7 @@ function wireMid() {
     }
   });
   mid.querySelectorAll('[data-card]').forEach(c => c.addEventListener('click', e => {
-    if (e.target.closest('button,input,select,textarea,a')) return;
+    if (e.target.closest('button,input,select,textarea,a,label')) return;
     const it = itemById(c.dataset.card); if (!it) return;
     if (it.col === 'VAR' && it.table && !it.table.none) { PDF.jump(tableTarget(it)); focusCard(it.id); seen(c, it.id); }
     else if (it.quote) { PDF.jump(it); focusCard(it.id); seen(c, it.id); }
