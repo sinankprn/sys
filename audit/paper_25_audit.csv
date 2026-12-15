@@ -1,0 +1,61 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview,O3,DOI,https://doi.org/10.1007/s11266-012-9272-2,OK,,DOI 10.1007/s11266-012-9272-2,p.461,
+Overview,O4,Year,2013,OK,,Voluntas (2013) 24:461–484,p.461,Published online 2012; print issue 2013
+Overview,O5,Journal,Voluntas: International Journal of Voluntary and Nonprofit Organizations,OK,,,,
+Overview,O6,Countries,Germany,OK,,,,
+Overview,O7,Multi-sport,Yes,OK,,,,
+Overview,O8,Sports,Not specified,OK,,,,
+Overview,O9,Approach,Quantitative,OK,,,,
+Overview,O10,Time design,Cross-sectional,OK,,,,
+Overview,O11,Research method,Survey: single wave,OK,,,,
+Overview,O12,Data collection,Online survey; Documents / secondary data,OK,,The data are collected with an online survey... the number of inhabitants... linked with secondary data on the local statistics of each community,p.469-470,
+Overview,O13,Club sample size,19345,OK,,"Altogether, n = 19,345 sport clubs participated in the survey",p.469,
+Overview,O14,Participant sample size,,OK,,,,
+Overview,O15,HR,True,OK,,,,
+Overview,O16,Financial,True,OK,,,,
+Overview,O17,Infrastructure,True,OK,,two types of resources are related to this capacity dimension: infrastructure resources and cultural resources,p.468,
+Overview,O18,Planning,False,OK,,Cultural resources... refer to the cultural aspect of infrastructure and process capacity,p.468,"Strategic and formation policy are assigned by the authors to cultural resources = Infrastructure and Process, so Planning stays FALSE (§1.5 follow authors). Note: the same authors assign these two variables to Planning in paper 27"
+Overview,O19,Relationships,False,OK,,,,
+Overview,O20,External,True,OK,,All organizational resource variables relate to the club level... and are internal variables (except size community),p.472,Size community is a proxy for substitutes / competition and is the authors' only non-internal variable
+Overview,O21,Critical elements used,No,OK,,,,
+Overview,O22,Statistical models,Linear regression (OLS),OK,,research questions of the study are answered using regression analyses (method: enter),p.472,
+Overview,O23,Other analyses,,OK,,"First, descriptive statistics are presented to provide an overview of the sample structure",p.472,Descriptives describe the sample only; correlations are a multicollinearity check (diagnostic). Blank is right
+Indicators,V1 Problem members,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V2 Problem volunteers,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V3 Problem coaches,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V4 Problem finances,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V5 Members,Role,Predictor (IV),Fix,Descriptive only,the variable members showed a high correlation (r = .745) with another variable and was therefore also excluded from the remaining three models,p.474; p.476 Table 3 (dashes),Members is excluded from model 1 by design and from models 2–4 for multicollinearity: in no model
+Indicators,V5 Members,Dimension,Human Resources Capacity,OK,,Human resources... Members: Number of members in the club,p.471 Table 1,Authors list it under Human resources; follow authors
+Indicators,V5 Members,Measure type,Count / amount,OK,,,,
+Indicators,V6 Women board,All,Predictor (IV) | Human Resources Capacity | Ratio / percentage / share,OK,,,,
+Indicators,V7 Voluntary engagement,All,Predictor (IV) | Human Resources Capacity | Ratio / percentage / share,OK,,,,
+Indicators,V8 Secondary volunteers,All,Predictor (IV) | Human Resources Capacity | Ratio / percentage / share,OK,,,,
+Indicators,V9 Social involvement,Role,Predictor (IV),Fix,Descriptive only,two correlation coefficients >.4 were identified for the variable social involvement which has also been removed from all models,p.474; p.476 Table 3,Removed from all four regressions
+Indicators,V9 Social involvement,Dimension,Human Resources Capacity,OK,,,,
+Indicators,V9 Social involvement,Measure type,Ratio / percentage / share,OK,,,,
+Indicators,V10 Size community,Dimension,External,OK,,internal variables (except size community)... It can be an indicator for the availability of other leisure-time activities... proxy for the number of substitutes,p.466; p.472,Listed under Human resources in Table 1 but treated by the authors as the one external variable
+Indicators,V10 Size community,Role,Predictor (IV),OK,,,,
+Indicators,V10 Size community,Measure type,Categorical / ordinal bands,OK,,,,
+Indicators,V11 Revenues,Measure type,Ratio / percentage / share,OK,,Per capita revenues of the sport club (in €): Total revenues/number of members,p.471 Table 1,
+Indicators,V11 Revenues,Role,Predictor (IV),OK,,,,
+Indicators,V11 Revenues,Dimension,Financial Capacity,OK,,,,
+Indicators,V12 Herf,All,Predictor (IV) | Financial Capacity | Composite index / factor,OK,,,,
+Indicators,V13 Own facilities,All,Predictor (IV) | Infrastructure and Process Capacity | Binary / dummy,OK,,,,
+Indicators,V14 Public facilities,All,Predictor (IV) | Infrastructure and Process Capacity | Binary / dummy,OK,,,,
+Indicators,V15 Formation policy,Dimension,Infrastructure and Process Capacity,OK,,Cultural resources: Formation policy,p.471 Table 1,Authors: cultural resources = infrastructure and process capacity
+Indicators,V15 Formation policy,Role,Predictor (IV),OK,,,,
+Indicators,V15 Formation policy,Measure type,Binary / dummy,OK,,,,
+Indicators,V16 Strategic policy,Dimension,Infrastructure and Process Capacity,OK,,Cultural resources: Strategic policy,p.471 Table 1,As V15
+Indicators,V16 Strategic policy,Role,Predictor (IV),OK,,,,
+Indicators,V16 Strategic policy,Measure type,Likert / rating scale,OK,,,,
+Indicators,V17 Value fair play,All,Predictor (IV) | Infrastructure and Process Capacity | Likert / rating scale,OK,,,,
+Indicators,V18 Value tradition,All,Predictor (IV) | Infrastructure and Process Capacity | Likert / rating scale,OK,,,,
+Indicators,V19 Value conviviality,All,Predictor (IV) | Infrastructure and Process Capacity | Likert / rating scale,OK,,,,
+Indicators,V20 Variety members,All,Predictor (IV) | Infrastructure and Process Capacity | Likert / rating scale,OK,,,,
+Indicators,V21 Variety sports,All,Predictor (IV) | Infrastructure and Process Capacity | Likert / rating scale,OK,,,,
+Indicators,V22 Talent promotion,All,Predictor (IV) | Infrastructure and Process Capacity | Likert / rating scale,OK,,,,
+Limitations,Lim1,Point,"Cross-sectional data only show the status quo, not how resources and problems develop (earlier waves lacked the cultural resource items)",OK,,"First, the study is based on a cross-sectional dataset that only provides information about the status quo",p.480,
+Limitations,Lim2,Point,"Low explained variance (R²), so other variables are relevant",OK,,"Second, the share of explained variance (R2) in the regression models is relatively low",p.480,Passage also notes the study mainly focused on internal factors (external factors such as community finances omitted); covered by this row
+Limitations,Lim3,Point,Limited to club survey variables; no member (individual) level data,OK,,"Third, the current study is limited to the variables of the sport club survey and therefore does not contain information on the level of members",p.480,
+Limitations,FR1,Point,"Integrate individual (member) level and community level data in the research design (multi-level, multiple perspectives)",OK,,future studies should integrate information on the individual level (members) and community level in the research design,p.481 Conclusion,"No headed limitations section, so the explicit call in the conclusion counts"
+Indicators,"V1–V4, V10, V15–V22",Definition,(scale codes in I6),Fix,"Drop the scale codes, e.g. 'Recruitment/retention of members'",,p.471 Table 1,"Codebook I6: what the variable captures, without scale or statistics. Minor"

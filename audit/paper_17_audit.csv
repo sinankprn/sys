@@ -1,0 +1,46 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview (quantitative),O3,O3,https://doi.org/10.1080/16184742.2023.2203191,OK,,,,
+Overview (quantitative),O4,O4,2024,OK,,,,
+Overview (quantitative),O5,O5,European Sport Management Quarterly,OK,,,,
+Overview (quantitative),O6,O6,Germany,OK,,,,
+Overview (quantitative),O7,O7,Yes,OK,,,,
+Overview (quantitative),O8,O8,Not specified,OK,,,,
+Overview (quantitative),O9,O9,Quantitative,OK,,,,
+Overview (quantitative),O10,O10,Longitudinal,OK,,,,
+Overview (quantitative),O11,O11,Survey: repeated waves (panel),OK,,,,
+Overview (quantitative),O12,O12,Online survey,OK,,,,
+Overview (quantitative),O13,O13,19944,OK,,,,
+Overview (quantitative),O14,O14,,OK,,,,
+Overview (quantitative),O15,O15,True,OK,,,,
+Overview (quantitative),O16,O16,True,OK,,,,
+Overview (quantitative),O17,O17,True,OK,,,,
+Overview (quantitative),O18,O18,True,OK,,,,
+Overview (quantitative),O19,O19,False,OK,,,,
+Overview (quantitative),O20,O20,True,OK,,,,
+Overview (quantitative),O21,O21,No,OK,,,,
+Overview (quantitative),O22,O22,Linear regression (OLS); Logistic regression,OK,,,,
+Overview (quantitative),O23,O23,Descriptive statistics,OK,,,,
+Indicators (quantitative),V1,all,I3=Outcome (DV) | I4=Human Resources Capacity | I5=volunteers_capita | I6=Total volunteers per member | I7=Ratio / percentage / share,OK,,,,
+Indicators (quantitative),V2,all,I3=Outcome (DV) | I4=Human Resources Capacity | I5=paidstaff_capita | I6=Total paid staff per member | I7=Ratio / percentage / share,OK,,,,
+Indicators (quantitative),V3,all,I3=Outcome (DV) | I4=Financial Capacity | I5=ln_revenue_capita | I6=Logged total revenue per member | I7=Ratio / percentage / share,OK,,,,
+Indicators (quantitative),V4,all,I3=Outcome (DV) | I4=Financial Capacity | I5=ln_expenditure_capita | I6=Logged total expenditure per member | I7=Ratio / percentage / share,OK,,,,
+Indicators (quantitative),V5,all,I3=Outcome (DV) | I4=Financial Capacity | I5=breakeven | I6=Positive revenue-expenditure account | I7=Binary / dummy,OK,,,,
+Indicators (quantitative),V6,I6; I7,"I3=Outcome (DV) | I4=Planning and Development Capacity | I5=strategy_dummy | I6=Club has a strategic concept, agreement 4 to 5 on 5-point scale | I7=Likert / rating scale",Fix,I6: Club has a strategic concept | I7: Binary / dummy,The variable was recoded in a dummy variable with all clubs scoring '0' if they indicated a weak level of agreement,p.864,"The model uses the recoded dummy (Table 1: 'Binary (1 = yes)'), so I7 is Binary / dummy. I6 must not contain the scale ('agreement 4 to 5 on 5-point scale')."
+Indicators (quantitative),V7,all,I3=Outcome (DV) | I4=Infrastructure and Process Capacity | I5=own_facility | I6=Club owns a facility | I7=Binary / dummy,OK,,,,
+Indicators (quantitative),V8,all,I3=Outcome (DV) | I4=Infrastructure and Process Capacity | I5=own_gym | I6=Club owns a fitness gym | I7=Binary / dummy,OK,,,,
+Indicators (quantitative),V9,I4,I3=Predictor (IV) | I4=Other | I5=comp_club | I6=Perceived problem of competition from other clubs | I7=Likert / rating scale,Fix,External,"The focus of the present study is on the role of competition in the capacity building process, more specifically as an external capacity building stimulus.",p.862,The authors treat perceived competition as an external stimulus (§3 I4: External = factors the authors treat as external). This is consistent with O20 = TRUE.
+Indicators (quantitative),V10,I4,I3=Predictor (IV) | I4=Other | I5=comp_commercial | I6=Perceived problem of competition from commercial sport providers | I7=Likert / rating scale,Fix,External,"The focus of the present study is on the role of competition in the capacity building process, more specifically as an external capacity building stimulus.",p.862,The authors treat perceived competition from commercial providers as an external stimulus (§3 I4: External). This is consistent with O20 = TRUE.
+Indicators (quantitative),V11,I7,I3=Control | I4=Other | I5=members_thd | I6=Total members in thousands (logistic models only) | I7=Not stated,Fix,Count / amount,"To account for the size of the club, the total number of members (members_sumt-2) was included in the logistic regression analysis",p.864; Table 1 p.866,"Table 1 gives the measure: 'Total number of members (in 1,000)', Metric. The measure type is stated, so I7 is Count / amount, not 'Not stated'."
+Indicators (quantitative),V12,all,I3=Control | I4=Other | I5=multisport | I6=Club offers more than one sport | I7=Binary / dummy,OK,,,,
+Indicators (quantitative),V13,I7,"I3=Control | I4=Other | I5=community_hthd | I6=Inhabitants in community (in 100,000) | I7=Not stated",Fix,Count / amount,"community_hthd Number of inhabitants in the community (in 100,000) Metric","Table 1, p.866",Table 1 states the measure: a metric count of inhabitants. I7 is not 'Not stated'.
+Indicators (quantitative),V14,I7,I3=Control | I4=Other | I5=year | I6=Survey year dummies | I7=Not stated,Fix,Binary / dummy,year Survey year (reference year: 2011) Binary (1 = yes),"Table 1, p.866",Table 1 codes survey year as binary dummies (reference 2011).
+Indicators (quantitative),V15,all,I3=Control | I4=Other | I5=Lagged dependent variable for each model | I6= | I7=Not stated,OK,,,,
+Limitations (quantitative),Lim1,L5,"Each capacity dimension measured with only a few items reflecting hard factors (e.g., number of paid staff, volunteers, club-owned facilities)",OK,,,,
+Limitations (quantitative),Lim2,L5,Other aspects of Hall et al. (2003) as operationalized by Doherty and Cuskelly (2020) could not be included due to lack of panel data,OK,,,,
+Limitations (quantitative),Lim3,L5,No information on relationship and network capacity,OK,,,,
+Limitations (quantitative),Lim4,L5,"No information on clubs' readiness for capacity building or the explicit strategies used to counteract competition; findings cannot illustrate the whole capacity building process (Millar & Doherty, 2016)",OK,,,,
+Limitations (quantitative),FR1,L5,Investigate the relationship between competition and further aspects of the capacity dimensions,OK,,,,
+Limitations (quantitative),FR2,L5,Examine inter-organizational relationships as a strategic action to counteract competition,OK,,,,
+Limitations (quantitative),FR3,L5,"More quantitative research on strategic management processes in non-profit sport clubs, testing unresponsiveness to environmental forces",OK,,,,
+Limitations (quantitative),FR4,L5,More empirical evidence on the role of internal stimuli in the capacity building process,OK,,,,
+Limitations (quantitative),FR-new,L5,,Missing,"Integrate further human resources variables (e.g. human capital, enthusiasm) and more aspects of strategy and planning capacity","Especially the integration of further human resources variables such as human capital and enthusiasm, but also more aspects of the strategy and planning capacity could expand the results",p.871,L5: a concrete future-research point in the 'Limitations and future research' section that no FR row captures. It could instead be appended to FR1.

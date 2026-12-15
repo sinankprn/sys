@@ -1,0 +1,56 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview,O3,DOI,https://doi.org/10.1007/s11266-016-9799-8,OK,,DOI 10.1007/s11266-016-9799-8,p.307,
+Overview,O4,Year,2017,OK,,Voluntas (2017) 28:307–334,p.307 footer,Published online 2016; print issue 2017
+Overview,O5,Journal,Voluntas: International Journal of Voluntary and Nonprofit Organizations,OK,,,,
+Overview,O6,Countries,Belgium,OK,,Data are based on a survey among 580 nonprofit sports clubs throughout Flanders (Belgium),p.307 abstract,
+Overview,O7,Multi-sport,Yes,OK,,,,
+Overview,O8,Sports,Not specified,OK,,,,
+Overview,O9,Approach,Quantitative,OK,,,,
+Overview,O10,Time design,Cross-sectional,OK,,"A first edition of the survey was held three years earlier, in 2009... For the current study, only the data from 2012 are used",p.316-317,One wave of a panel = cross-sectional
+Overview,O11,Research method,Survey: single wave,OK,,"For the current study, only the data from 2012 are used",p.317,
+Overview,O12,Data collection,Online survey; Paper survey,OK,,"The letter sent to the sports clubs contained the link to the questionnaire, which was held online. However, paper questionnaires were available",p.317,
+Overview,O13,Club sample size,580,Unsure,580 (survey); 217 in the regression,"In total, the sample consists of 580 sports clubs... a relatively low number of cases (217)",p.317; p.326,"Codebook O13 = clubs in the final analysed sample. RQ1 descriptives use up to 580 (N=525 in Table 4); the logistic regressions use N=217 (Tables 3, 6, 7; Table 1 says 209). Decide which counts"
+Overview,O14,Participant sample size,,OK,,,,
+Overview,O15,HR,True,OK,,,,
+Overview,O16,Financial,True,OK,,,,
+Overview,O17,Infrastructure,True,OK,,,,
+Overview,O18,Planning,True,OK,,the presence or absence of a policy plan... is informative for the planning and development capacity,p.319,
+Overview,O19,Relationships,True,OK,,"With regard to external relationships, we concentrate on the presence or absence of a partnership with local sports authorities",p.319,
+Overview,O20,External,False,OK,,,,"No variable assessed as external influence. Note: resource dependence (% revenue from local subsidies) is framed via resource dependence theory; if V11 were recoded External, O20 would become TRUE (see V11)"
+Overview,O21,Critical elements used,No,OK,,,,
+Overview,O22,Statistical models,Logistic regression,OK,,we used standard logistic regression rather than multilevel modelling,p.318,
+Overview,O23,Other analyses,Descriptive statistics; Correlation / bivariate tests,OK,,"The first, exploratory research question... is answered through descriptive analysis... we rely on multivariate logistic regression analysis, preceded by bivariate analyses",p.317-318,Descriptives answer RQ1; bivariate significance tests in Table 6 (test not named)
+Indicators,V1 Lowering barriers for people in poverty,All,Outcome (DV) | Other | Binary / dummy,OK,,,,
+Indicators,V2 Separate outcomes,Role,Outcome (DV),OK,,"Table 8 presents the results of the regression analyses for the separate items, i.e. financial barriers (model 2), socio-cultural barriers (model 3) and facilitating integration (model 4)",p.326,
+Indicators,V2 Separate outcomes,Dimension,Other,OK,,,,
+Indicators,V2 Separate outcomes,Measure type,Binary / dummy,OK,,,,
+Indicators,V3 Yearly revenue,All,Predictor (IV) | Financial Capacity | Categorical / ordinal bands,OK,,,,
+Indicators,V4 Sufficient board members,All,Predictor (IV) | Human Resources Capacity | Binary / dummy,OK,,,,
+Indicators,V5 Sufficient trainers,All,Predictor (IV) | Human Resources Capacity | Binary / dummy,OK,,,,
+Indicators,V6 Sufficient volunteers,All,Predictor (IV) | Human Resources Capacity | Categorical / ordinal bands,OK,,,,
+Indicators,V7 Total members,Dimension,Human Resources Capacity,OK,,Table 2... Human resources capacity... Total number of members,p.319 Table 2,Authors assign members to HR capacity; follow authors
+Indicators,V7 Total members,Role,Predictor (IV),OK,,,,
+Indicators,V7 Total members,Measure type,Categorical / ordinal bands,OK,,,,
+Indicators,V8 Cooperation with local sports authorities,All,Predictor (IV) | Relationship and Network Capacity | Binary / dummy,OK,,,,
+Indicators,V9 Sufficient accommodation at club's disposal,Measure type,Categorical / ordinal bands,OK,,Infrastructure and process: 'the club has sufficient accommodation at its disposal' Disagree (ref.) / Neutral / Agree,p.320 Table 3,5-point agreement recoded into 3 categories
+Indicators,V9 Sufficient accommodation at club's disposal,Role,Predictor (IV),OK,,,,
+Indicators,V9 Sufficient accommodation at club's disposal,Dimension,Infrastructure and Process Capacity,OK,,,,
+Indicators,V10 Policy plan with strategic and operational goals,All,Predictor (IV) | Planning and Development Capacity | Binary / dummy,OK,,,,
+Indicators,V11 Resource dependence,Dimension,Other,Unsure,Financial Capacity,Resource dependence is included in the analysis by the percentage of total annual revenues coming from subsidies from the local sports authority,p.319,"Authors keep resource dependence outside their capacity table (Table 2), so 'Other' follows them; but it is a label outside Hall's five, and by Hall's definitions a club's revenue structure / subsidies received is Financial (§1.1 O16). External (access to resources) is the other candidate"
+Indicators,V11 Resource dependence,Definition,% of revenue from local subsidies: none; more than 20%,Fix,Percentage of total annual revenues coming from subsidies from the local sports authority,Resource dependence: % of revenues from local subsidies: None (ref.) 14.3; 1–20 % 71.0; More than 20 % 14.7,p.319; p.320 Table 3,Current definition omits the middle category (1–20%) and states categories rather than what the variable captures
+Indicators,V11 Resource dependence,Role,Predictor (IV),OK,,,,
+Indicators,V11 Resource dependence,Measure type,Categorical / ordinal bands,OK,,,,
+Indicators,V12 Underprivileged people among members,All,Predictor (IV) | Other | Binary / dummy,OK,,,,
+Indicators,V13 Type of sports practice,All,Predictor (IV) | Other | Categorical / ordinal bands,OK,,,,
+Limitations,Lim1,Point,"Large number of missing values on the dependent variable (36%) may have influenced results, although missingness was unrelated to opinions on diversity; partly due to survey length and question format",OK,,"First, the large number of missing values on the dependent variable (36 %) may have influenced the results",p.330 Conclusion,
+Limitations,Lim2,Point,Socially desirable responding may have affected the results,OK,,"Second, socially desirable responding may have had an impact on the results as well",p.330,
+Limitations,Lim3,Point,"Exploratory study, so important determinants may have been omitted",OK,,"Third, as this study is explorative, it is possible that some important determinants were not included",p.330,
+Limitations,Lim4,Point,No measures of organisational culture or of the profile of volunteers and board members,OK,,Fourth... no information on 'organisational culture' could be included in the analysis. The same holds for the profile of volunteers and board members,p.330,
+Limitations,Lim5,Point,Results not conclusive for the number of volunteers and partnership with local sports authorities,OK,,The results of this study were not fully conclusive with regard to the impact of the number of volunteers as well as the effect of a partnership,p.330,
+Limitations,FR1,Point,"Examine the impact of club culture, preferably with qualitative research",OK,,"To investigate the impact of a club's culture, qualitative research is more suitable",p.330,
+Limitations,FR2,Point,Further research on organisational culture and on the profile of volunteers and board members,OK,,Further research is needed to offer additional clarification in this regard,p.330,
+Limitations,FR3,Point,Corroborate or contradict findings on the effect of volunteer numbers and of partnerships (financial and otherwise) with local sports authorities,OK,,Further research is needed to corroborate (or contradict) the findings of this study in this regard,p.330,
+Indicators,New: Opinion on club's role in diversity,Missing,,Missing,Descriptive only | Other | Task of club to encourage diversity / include disadvantaged groups | Likert / rating scale,"'it is the task of a sports club to encourage diversity among the members...', on a scale from 1 to 5",p.317; p.320,"RQ1 variable reported descriptively (M=3.4, N=414); not in the indicator list"
+Indicators,New: Structural anchoring of diversity policy,Missing,,Missing,"Descriptive only | Other | Additional attention, responsible in board, in policy plan, specific actions, separate budget | Binary / dummy","Table 4 Structural anchoring of diversity policy in the club (N = 525), in percentages",p.321 Table 4,"RQ1 component (ii), reported descriptively"
+Indicators,New: Concrete efforts by target group,Missing,,Missing,"Descriptive only | Other | Promotion, lowering barriers, special sports offer for poverty, disability, ethnic-cultural, elderly groups | Binary / dummy",Table 5 Concrete efforts (% yes) of sports clubs regarding diversity and social inclusion,p.322 Table 5,RQ1 component (iii); only the poverty items are in V1/V2
+Limitations,New,Point,,Unsure,Limitation: could not control for the motivation of volunteers or board members,"We were not able to control, however, for the motivation of the volunteers or board members",p.329 Discussion,"Explicit limitation, but in the Discussion, not the limitations paragraph (p.330). Include only if that paragraph is not treated as the dedicated section"

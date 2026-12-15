@@ -1,0 +1,28 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview (qualitative),O3,DOI,https://doi.org/10.1123/jsm.23.4.457,OK,,,,
+Overview (qualitative),O4,Year,2009,OK,,,,
+Overview (qualitative),O5,Journal,Journal of Sport Management,OK,,,,
+Overview (qualitative),O6,Countries,Canada,OK,,"The WGC is situated in a midsized city in central Canada, and provides recreational, precompetitive, interclub competitive, and provincial-level sport programs",p.464,
+Overview (qualitative),O7,Multi-sport,No,OK,,,,
+Overview (qualitative),O8,Sports,Gymnastics,OK,,"The WGC is situated in a midsized city in central Canada, and provides recreational, precompetitive, interclub competitive, and provincial-level sport programs",p.464,
+Overview (qualitative),O9,Approach,Qualitative,OK,,,,
+Overview (qualitative),O10,Time design,Cross-sectional,OK,,all participants were interviewed once,p.465,
+Overview (qualitative),O11,Research method,Case study,OK,,"This study follows an instrumental case study methodology (Stake, 2003) as a means of better understanding organizational capacity.",p.464,
+Overview (qualitative),O12,Data collection,Interviews; Observation,OK,,"Semi-structured, audio-recorded interviews were conducted in person with all personnel who currently had primary involvement in the organization",p.465,Active-member researcher observations at board meetings/events also analysed
+Overview (qualitative),O13,Club sample size,1,OK,,The present study represents an initial examination of multidimensional capacity in the context of one community sport organization.,p.478,
+Overview (qualitative),O14,Participant sample size,,Fix,7,including six board members and the recreation coach (N = 7),p.465,O14 = people providing interview data; not a one-respondent-per-club survey (§O14)
+Overview (qualitative),O15,HR,True,OK,,The board members and coaches in the WGC identified several strengths related to human resources capacity,"p.468, Results",Findings organised by Hall et al. (2003) five dimensions
+Overview (qualitative),O16,Financial,True,OK,,,,
+Overview (qualitative),O17,Infrastructure,True,OK,,,,
+Overview (qualitative),O18,Planning,True,OK,,,,
+Overview (qualitative),O19,Relationships,True,OK,,,,
+Overview (qualitative),O20,External,False,OK,,,,No data segmented or coded as external influences (§O20)
+Overview (qualitative),O21,Critical elements used,No,OK,,,,
+Overview (qualitative),O22,Statistical models,N/A,OK,,,,
+Overview (qualitative),O23,Other analyses,,OK,,,,
+Limitations (qualitative),Lim1,Limitation,Single case study; findings not suggested to be generalisable across all community sport organisations (only transferable to similar contexts and conditions),Fix,Initial examination of capacity in only one community sport organisation; case-specific findings,The present study represents an initial examination of multidimensional capacity in the context of one community sport organization.,"p.478–479, Conclusions and Future Research",L5 section-only: the generalisability wording comes from the Method (p.464); the dedicated section only states single-case/initial scope
+Limitations (qualitative),FR2,Future research,"Move beyond descriptive lists of capacity characteristics (Eisinger, 2002)",OK,,"By continuing to move away from generating merely descriptive lists of capacity characteristics (Eisinger, 2002)",p.479,
+Limitations (qualitative),FR3,Future research,"Investigate capacity through various research methods (Wing, 2004)",OK,,"and investigating capacity through various research methods (Wing, 2004)",p.479,
+Limitations (qualitative),FR4,Future research,Explore the relationship between capacity dimensions and goal achievement in sport organisations,OK,,future research can continue to explore the relationship between various dimensions of organizational capacity and goal achievement in sport organizations,p.479,
+Limitations (qualitative),FR5,Future research,"Apply the Hall et al. (2003) framework in other nonprofit settings, as capacity may differ by organisational context",OK,,providing support for the framework and its use in future research on organizational capacity in other nonprofit settings. Differences in capacity by organizational context may be expected,p.478,
+Limitations (qualitative),FR-new,Future research,,Missing,Broader investigation needed to identify the nature and impact of organisational capacity across the population of CSOs,a broader investigation would help to identify the nature and impact of organizational capacity in the population of CSOs,"p.479, Conclusions and Future Research",Explicit future-research statement in the dedicated section (L5); was FR1 in an earlier sheet version but is absent now

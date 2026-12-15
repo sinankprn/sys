@@ -1,0 +1,89 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview,O3,DOI,https://doi.org/10.1016/j.smr.2013.03.005,OK,,http://dx.doi.org/10.1016/j.smr.2013.03.005,p.23,
+Overview,O4,Year,2014,OK,,Sport Management Review 17 (2014) 23–34,p.23,
+Overview,O5,Journal,Sport Management Review,OK,,,,
+Overview,O6,Countries,Germany,OK,,,,
+Overview,O7,Multi-sport,Yes,OK,,these clubs are multi-sports clubs with a large membership base that provide programs in various sports,p.29,
+Overview,O8,Sports,Not specified,OK,,,,
+Overview,O9,Approach,Quantitative,OK,,,,
+Overview,O10,Time design,Cross-sectional,OK,,,,
+Overview,O11,Research method,Survey: single wave,OK,,"This research uses data from the 2009 survey, which was the third wave of the project",p.26,
+Overview,O12,Data collection,Online survey,OK,,sport clubs are questioned about their situation using an online survey,p.26,
+Overview,O13,Club sample size,521,Unsure,521 (regressions); 632 matched clubs in the ANOVAs,A total of n = 521 disability sport clubs could be identified... ANOVAs were run for this matched pairs dataset (n = 632),p.26; p.29,"The matched-pairs ANOVAs analyse 316 disability clubs + 316 twins drawn from the 19,345; regressions use the 521. Decide which is the 'final analysed sample'"
+Overview,O14,Participant sample size,,OK,,,,
+Overview,O15,HR,True,OK,,,,
+Overview,O16,Financial,True,OK,,,,
+Overview,O17,Infrastructure,True,OK,,,,
+Overview,O18,Planning,True,OK,,Planning and development capacity was measured using the two variables Formation policy and Strategic policy,p.26,
+Overview,O19,Relationships,True,OK,,Relationship and network capacity was assessed using one variable that captures the number of relationships,p.28,
+Overview,O20,External,True,Unsure,TRUE only if V21 Community size is coded External,The other two structural variables Sports and Community size were included as controls,p.29; p.32,No variable is currently coded External (Community size = Other). O20 TRUE needs an external variable in the analysis; consistent with V21 decision
+Overview,O21,Critical elements used,No,OK,,,,
+Overview,O22,Statistical models,ANOVA; Linear regression (OLS),OK,,analyses of variances (ANOVAs) were run... linear regression analyses were run,p.28-29,
+Overview,O23,Other analyses,Correlation / bivariate tests,Fix,(blank),The remaining independent variables were checked for multicollinearity using bivariate correlations and variance inflation factors,p.29,"Correlations are only a multicollinearity diagnostic, which the codebook does not list. The t-tests (members, sports, community size) only justify the matching, not a research question"
+Indicators,V1 Recruitment/retention of volunteers,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V2 Financial situation of the club,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V3 Availability of sport facilities,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V4 Ambiguity of the club's future development,All,Outcome (DV) | Other | Likert / rating scale,OK,,,,
+Indicators,V5 Voluntary engagement,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V5 Voluntary engagement,Dimension,Human Resources Capacity,OK,,,,
+Indicators,V5 Voluntary engagement,Measure type,Ratio / percentage / share,OK,,,,
+Indicators,V6 Secondary volunteers,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V6 Secondary volunteers,Dimension,Human Resources Capacity,OK,,,,
+Indicators,V6 Secondary volunteers,Measure type,Ratio / percentage / share,OK,,,,
+Indicators,V7 Paid staff,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V7 Paid staff,Dimension,Human Resources Capacity,OK,,,,
+Indicators,V7 Paid staff,Measure type,Binary / dummy,OK,,,,
+Indicators,V8 Social events,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V8 Social events,Dimension,Human Resources Capacity,OK,,,,
+Indicators,V8 Social events,Measure type,Ratio / percentage / share,OK,,,,
+Indicators,V9 Revenues,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V9 Revenues,Dimension,Financial Capacity,OK,,,,
+Indicators,V9 Revenues,Measure type,Ratio / percentage / share,OK,,,,
+Indicators,V10 1-Herf,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V10 1-Herf,Measure type,Binary / dummy,Fix,Composite index / factor,"1-Herfindahl Index; measures revenue diversification (0 = perfect concentration, 1 = perfect diversification)",p.27 Table 1,"Continuous 0–1 index, not a dummy (paper 25 codes Herf as Composite index)"
+Indicators,V10 1-Herf,Dimension,Financial Capacity,OK,,,,
+Indicators,V11 Own facilities,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V11 Own facilities,Dimension,Infrastructure and Process Capacity,OK,,,,
+Indicators,V11 Own facilities,Measure type,Binary / dummy,OK,,,,
+Indicators,V12 Public facilities,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V12 Public facilities,Dimension,Infrastructure and Process Capacity,OK,,,,
+Indicators,V12 Public facilities,Measure type,Binary / dummy,OK,,,,
+Indicators,V13 Older adults,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V13 Older adults,Dimension,Infrastructure and Process Capacity,OK,,Infrastructure and process capacity is assessed using four variables... Older adults... Low-income people,p.27,Authors' assignment (also V14)
+Indicators,V13 Older adults,Measure type,Likert / rating scale,OK,,,,
+Indicators,V14 Low-income people,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V14 Low-income people,Dimension,Infrastructure and Process Capacity,OK,,,,
+Indicators,V14 Low-income people,Measure type,Likert / rating scale,OK,,,,
+Indicators,V15 Formation policy,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V15 Formation policy,Dimension,Planning and Development Capacity,OK,,Planning and development capacity was measured using the two variables Formation policy and Strategic policy,p.26-27,Authors' assignment
+Indicators,V15 Formation policy,Measure type,Binary / dummy,OK,,,,
+Indicators,V16 Strategic policy,Role,Predictor (IV),Fix,Outcome (DV); Predictor (IV),analyses of variances (ANOVAs) were run with the organizational capacity and organizational problem variables as the dependent variables... All organizational capacity variables served as independent variables except the variable Relationships,p.28; p.29,Dependent variable in the matched-pairs ANOVAs (Table 2) and predictor in the four regressions (Table 3)
+Indicators,V16 Strategic policy,Dimension,Planning and Development Capacity,OK,,,,
+Indicators,V16 Strategic policy,Measure type,Likert / rating scale,OK,,,,
+Indicators,V17 Relationships,Role,Predictor (IV),Fix,Outcome (DV),All organizational capacity variables served as independent variables except the variable Relationships. This variable was excluded,p.29,"Only used as an ANOVA dependent variable (Table 2), never as a predictor"
+Indicators,V17 Relationships,Dimension,Relationship and Network Capacity,OK,,,,
+Indicators,V17 Relationships,Measure type,Count / amount,OK,,,,
+Indicators,V18 Disability sport club,Role,Predictor (IV),OK,,the variable Disability sport club (0 = other club; 1 = yes) as the independent variable,p.28,
+Indicators,V18 Disability sport club,Dimension,Other,OK,,,,
+Indicators,V18 Disability sport club,Measure type,Binary / dummy,OK,,,,
+Indicators,V19 Members,Role,Control,OK,,"the variables Members, Sports, and Community size were chosen as control variables... Members... was excluded from the regression models",p.28-29,Matching variable only
+Indicators,V19 Members,Dimension,Other,OK,,,,
+Indicators,V19 Members,Measure type,Count / amount,OK,,,,
+Indicators,V20 Sports,Role,Control,Unsure,Predictor (IV); Control,Disability sport clubs that provide programs in many sports... tend to experience bigger problems,p.31,"Matching variable and regression control, but its significant regression effect is interpreted (§3.1: a 'control' whose effect is interpreted is Predictor)"
+Indicators,V20 Sports,Dimension,Other,OK,,,,
+Indicators,V20 Sports,Measure type,Count / amount,OK,,,,
+Indicators,V21 Community size,Role,Control,Unsure,Predictor (IV); Control,sport clubs that are located in larger communities experience increasing competition through other sport clubs or commercial sport providers... which negatively impacts their perceived future development,p.32,"As V20: called a control, but its effect is interpreted"
+Indicators,V21 Community size,Dimension,Other,Unsure,External,sport clubs that are located in larger communities experience increasing competition through other sport clubs or commercial sport providers,p.32,"If its effect is interpreted, the authors read it as competition in the environment (§1.2 environmental factor). If it stays a pure control, Other is right"
+Indicators,V21 Community size,Measure type,Categorical / ordinal bands,OK,,,,
+Limitations,Lim1,Point,"Disability sport clubs identified by a single item (provides sport for people with disabilities or chronic diseases); gives no information on types of disability, support needs or quality of inclusion",OK,,The first limitation is the use of the item whether the club provides sport for people with disabilities or chronic diseases as a criterion,p.32,
+Limitations,Lim2,Point,"Organisational perspective only; needs, interests and desires of people with disabilities not considered",OK,,"this study was focusing on the organizational perspective only and not on the needs, interests, and desires of those persons with a disability",p.32,
+Limitations,Lim3,Point,"Only number and types of sports measured, not number of programmes per sport",OK,,"Second, only the number and types of sports was measured in the questionnaire, not the number of programs per sport",p.32,
+Limitations,Lim4,Point,"Matched pairs analysis not optimal; uncontrolled factors may explain differences (only 6 specific single-sport disability clubs, too few to analyse)",OK,,The third limitation relates to the attempt to identify and isolate disability sport clubs using matched pairs analysis... it is still not optimal,p.32,
+Limitations,Lim5,Point,Not assessed whether the strategic policy related to disability sport or general club development,OK,,A fourth limitation is that it was not assessed whether the strategic policy was related to disability sport or to club development in general,p.32,
+Limitations,Lim6,Point,"German clubs are large and multi-sport, so generalisation to other countries is limited",OK,,the findings of this study can only be generalized with caution,p.33 Conclusion,Explicit limitation in the conclusion; there is no headed limitations section
+Limitations,FR1,Point,Examine organisational capacity and problems of disability sport clubs in other countries,OK,,Future research should look at the organizational capacity and organizational problems of disability sport clubs in other countries,p.33,
+Limitations,FR2,Point,"Improve capacity measures for disability sport clubs (e.g. number of programmes, types of disability, support needs)",OK,,Another avenue for future research is to improve the measures for the organizational capacity disability sport clubs,p.33,
+Limitations,FR3,Point,Control for size effects and use adequate procedures when comparing a small subsample with a large rest-sample,OK,,researchers are encouraged to control for size effects in future studies and utilize adequate procedures when a small sub-sample is compared with a large rest-sample,p.33,
+Indicators,New: Share of female members,Missing,,Missing,Outcome (DV) | Other | Proportion of female members | Ratio / percentage / share,disability sport clubs have a significantly higher proportion of females (M = 49.5% vs. 40.8%; p < .001),p.29; Table 2,Compared across matched pairs in the ANOVAs
+Indicators,New: Age structure of members,Missing,,Missing,Outcome (DV) | Other | Share of members by DOSB age group (7–14 ... over 60) | Ratio / percentage / share,and of members aged over 60 years (M = 28.9% vs. 17.2%; p < .001),p.29; Table 2,Compared across matched pairs in the ANOVAs
+Limitations,New,Point,,Unsure,Future research: explain why social-event participation reduces facility problems,"Yet, the reason behind this effect is unclear and needs further investigation",p.32 Results and discussion,Explicit call outside the limitations paragraph and the conclusion's future-research passage

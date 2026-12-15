@@ -1,0 +1,63 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview,O3,DOI,https://doi.org/10.1016/j.smr.2010.09.001,OK,,DOI: 10.1016/j.smr.2010.09.001,cover page,
+Overview,O4,Year,2011,OK,,"Sport Management Review, 14:2, 188-201 (2011)",cover page,Online 2010; print 2011
+Overview,O5,Journal,Sport Management Review,OK,,,,
+Overview,O6,Countries,Germany,OK,,,,
+Overview,O7,Multi-sport,Yes,OK,,,,
+Overview,O8,Sports,Not specified,OK,,,,
+Overview,O9,Approach,Quantitative,OK,,,,
+Overview,O10,Time design,Both,OK,,This analysis is carried out using the longitudinal data set from 2005 and 2007 (n = 1648),p.189,Cross-sectional 2007 plus panel 2005–2007 = Both
+Overview,O11,Research method,Survey: repeated waves (panel),OK,,the Sport Development Report... which is a nationwide panel survey,p.194,
+Overview,O12,Data collection,Online survey,OK,,The Sport Development Report 2007/2008 was conducted by means of an online survey,p.194,
+Overview,O13,Club sample size,13068,OK,,"Altogether, n = 13,068 sport clubs participated in the survey",p.194,Longitudinal subset n = 1648
+Overview,O14,Participant sample size,,OK,,,,
+Overview,O15,HR,True,OK,,,,
+Overview,O16,Financial,True,OK,,,,
+Overview,O17,Infrastructure,True,OK,,,,
+Overview,O18,Planning,False,OK,,"The fifth dimension, planning and development capacity, has not been covered by this sport club survey",p.190,
+Overview,O19,Relationships,True,OK,,Network resources capacity was analysed by means of relationships with other community institutions,p.195,
+Overview,O20,External,False,OK,,,,
+Overview,O21,Critical elements used,No,OK,,,,
+Overview,O22,Statistical models,None,OK,,,,Codebook example: paper 26 = None
+Overview,O23,Other analyses,Descriptive statistics; t-test,OK,,it was checked whether these changes were statistically significant using paired t-tests,p.195,
+Indicators,V1 Subjective scarcity,Role,Outcome (DV),Unsure,"Remove (duplicate of V8, V12, V16)",A subjective scarcity measure will be the perceived severity of a resource problem,p.189; p.195,"'Subjective scarcity' is the measurement approach; the actual variables are the three problem items already in V8, V12, V16"
+Indicators,V1 Subjective scarcity,Dimension,Other,OK,,,,
+Indicators,V1 Subjective scarcity,Measure type,Likert / rating scale,OK,,,,
+Indicators,V2 Objective scarcity,Measure type,Binary / dummy,Fix,Ratio / percentage / share (or remove the row),Indexes are percentage values with a reference to a base period... an index of +12 would equal an increase of 12%,p.195,"Objective scarcity = percentage-change indexes 2005–2007, not a dummy. It is the approach applied to every resource, so the row may be redundant"
+Indicators,V2 Objective scarcity,Role,Outcome (DV),OK,,,,
+Indicators,V2 Objective scarcity,Dimension,Other,OK,,,,
+Indicators,V3 Central volunteers,Measure type,Not stated,Fix,Count / amount,there was a question about the number of central volunteers on the board level and on the execution level,p.195; p.196 Table 1 (mean 23.0),Number of volunteers
+Indicators,V3 Central volunteers,Role,Outcome (DV),OK,,,,
+Indicators,V3 Central volunteers,Dimension,Human Resources Capacity,OK,,,,
+Indicators,V4 Working hours per central volunteer,All,Outcome (DV) | Human Resources Capacity | Count / amount,OK,,,,
+Indicators,V5 Secondary volunteers,Measure type,Ratio / percentage / share,Fix,Count / amount,the number of secondary volunteers could be calculated (=share of secondary volunteers/100 multiplied by number of members),p.195; Table 1 (mean 73.1),"Analysed as a number, not a share"
+Indicators,V5 Secondary volunteers,Role,Outcome (DV),OK,,,,
+Indicators,V5 Secondary volunteers,Dimension,Human Resources Capacity,OK,,,,
+Indicators,V6 Paid staff and paid executives,All,Outcome (DV) | Human Resources Capacity | Binary / dummy,OK,,,,
+Indicators,V7 Other forms of employment,All,Outcome (DV) | Human Resources Capacity | Binary / dummy,OK,,,,
+Indicators,V8 Problem,Dimension,Human Resources Capacity,OK,,the perceived size of problems regarding human resources capacity (recruitment/retention of volunteers),p.195,"Authors assign each problem item to a capacity dimension; follow authors (same for V12, V16)"
+Indicators,V8 Problem,Role,Outcome (DV),OK,,,,
+Indicators,V8 Problem,Measure type,Likert / rating scale,OK,,,,
+Indicators,V9 Revenues,All,Outcome (DV) | Financial Capacity | Count / amount,OK,,,,
+Indicators,V10 Expenses,All,Outcome (DV) | Financial Capacity | Count / amount,OK,,,,
+Indicators,V11 Deficit,Role,Outcome (DV),Fix,Descriptive only,Furthermore the percentage of sport clubs with a deficit in 2007 will also be presented,p.195; p.197,"Deficit is reported for 2007 only (33.7%); no 2005–2007 index or t-test, so no comparison"
+Indicators,V11 Deficit,Dimension,Financial Capacity,OK,,,,
+Indicators,V11 Deficit,Measure type,Binary / dummy,OK,,,,
+Indicators,V12 Problem,All,Outcome (DV) | Financial Capacity | Likert / rating scale,OK,,,,
+Indicators,V13 Relationships with community institutions,All,Outcome (DV) | Relationship and Network Capacity | Binary / dummy,OK,,,,
+Indicators,V14 Self-owned sport facilities,All,Outcome (DV) | Infrastructure and Process Capacity | Binary / dummy,OK,,,,
+Indicators,V15 Use of public sport facilities,All,Outcome (DV) | Infrastructure and Process Capacity | Binary / dummy,OK,,,,
+Indicators,V16 Problems,All,Outcome (DV) | Infrastructure and Process Capacity | Likert / rating scale,OK,,,,
+Limitations,Lim1,Point,"Change analysed over only two years, so long-term changes could not be analysed",OK,,The analysis of change was only over a short period of two years and therefore long-term changes could not be analysed,p.198 Discussion,
+Limitations,Lim2,Point,Data could not show whether changes in resources related to club goal achievement,OK,,the data could not answer the question as to whether there was a relationship between changes in resources and the goal achievement,p.198,
+Limitations,Lim3,Point,"Connections between resource dimensions could only be assumed, not proven empirically",OK,,possible connections between dimensions of resources can only be assumed as they could not be proven empirically,p.198,
+Limitations,Lim4,Point,"No information on reasons for changes, whether they harmed the club, or need for compensation",OK,,"the data gave no information about the reasons for the measured changes in resources, whether the changes were detrimental for the club, and whether there was a need for compensation",p.198,
+Limitations,Lim5,Point,Network resources measured with proxy variables,Remove,,As already noted network resources were a proxy for all types of required resources,p.199 Discussion; p.192,"Not stated as a limitation in the limitations passage (p.198); the proxy point appears only as a call for future research (FR2), which already covers it"
+Limitations,Lim6,Point,Planning and development capacity not covered by the survey (reduced version of the Hall et al. 2003 model),Remove,,"This resource-based quantitative analysis of organisational capacity runs hand in hand with some limitations. The fifth dimension, planning and development capacity, has not been covered",p.190 Theoretical framework,"Stated in the theoretical framework, not in the limitations passage of the Discussion (p.198). L5: only from the limitations/future-research passage"
+Limitations,FR1,Point,Examine connections between resources and the relative importance clubs place on different types of resources,OK,,Future research might provide sport clubs with insights into the connections between resources and the relative importance placed on different types of resources,p.199 Conclusion,
+Limitations,FR2,Point,Specify network resources rather than measuring them with proxy variables,OK,,network resources have to be specified and should not be measured with proxy variables,p.199,
+Limitations,FR3,Point,Combine quantitative and qualitative designs to identify reasons for developments,OK,,a combination of quantitative and qualitative research designs could be fruitful as reasons for developments can be better identified,p.199,
+Limitations,FR4,Point,Use (long-term) longitudinal samples to measure scarcity of resources objectively,OK,,future research should focus on longitudinal samples... would particularly benefit from long-term longitudinal samples,p.199,
+Limitations,New,Point,,Unsure,Future research: confirm whether clubs prefer internal to external revenues to keep autonomy,More research is needed to confirm this suggestion,p.198 Discussion,"Explicit call, but in the Discussion rather than the future-research paragraph of the Conclusion. Include only if the Conclusion paragraph is not treated as the dedicated section"
+Limitations,New,Point,,Unsure,Future research: relative severity of facility problems compared with other problems,more research is needed to analyse the relative severity of problems related to sport facilities compared to other problems,p.199 Discussion,As above
+Limitations,New,Point,,Unsure,Future research: more research on network resources,"However, more research is needed in the field of network resources",p.199 Discussion,As above; partly overlaps FR2

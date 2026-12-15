@@ -1,0 +1,29 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview (qualitative),O3,DOI,https://doi.org/10.1016/j.smr.2012.07.003,OK,,"organizations, Sport Management Review, 16:2, 135-147, DOI: 10.1016/j.smr.2012.07.003",cover page,
+Overview (qualitative),O4,Year,2013,OK,,,,
+Overview (qualitative),O5,Journal,Sport Management Review,OK,,,,
+Overview (qualitative),O6,Countries,Canada,OK,,"The sample was identified from the population of CSOs in one mid-sized community in Ontario (population 350,000).","p.137, 3.1",
+Overview (qualitative),O7,Multi-sport,Yes,OK,,"based on the inclusion of individual and team sport clubs, and clubs that were and were not members of the local sports council.","p.137, 3.1",
+Overview (qualitative),O8,Sports,Not specified,OK,,,,Table 1 gives team/individual only; no sports named
+Overview (qualitative),O9,Approach,Qualitative,OK,,,,
+Overview (qualitative),O10,Time design,Cross-sectional,OK,,,,
+Overview (qualitative),O11,Research method,Interviews,OK,,At the outset of the semi-structured interviews participants were asked to list all IORs for their club.,"p.138, 3.2",
+Overview (qualitative),O12,Data collection,Interviews,OK,,,,
+Overview (qualitative),O13,Club sample size,20,OK,,"For consistency across the sample, presidents were selected as informants based on their presumed expert knowledge","p.137, 3.1 (20 CSOs, pp.137-138)",
+Overview (qualitative),O14,Participant sample size,,Fix,20,"For consistency across the sample, presidents were selected as informants based on their presumed expert knowledge","p.137, 3.1 (20 CSOs, pp.137-138)","O14: interview participants are always counted, even at one per club (codebook change log, paper 5)"
+Overview (qualitative),O15,HR,True,OK,,This highlights the link between the capacity dimensions of human resources and IORs operating in concert towards organizational goal achievement,"p.145, 5",
+Overview (qualitative),O16,Financial,False,Unsure,TRUE?,Participants also discussed how certain relationships enhanced their club's financial success so they could keep costs low for families,"p.144; p.143, Table 3","'Financial resources' (grants, cash, cost savings, revenue) is a coded deliverable theme (80% of interviewees); §1.1 O16 includes subsidies and sponsorship income. Authors frame it as an IOR outcome, not financial capacity; reviewer to decide"
+Overview (qualitative),O17,Infrastructure,False,Unsure,TRUE?,"partnerships enhanced the organization through assistance with infrastructure, policies, or formalization it acquired from the relationship",p.144,Facilities/physical resources and infrastructure/policies are coded as deliverables and operations impact; authors frame them as IOR outcomes; reviewer to decide (same logic as O16)
+Overview (qualitative),O18,Planning,False,OK,,,,
+Overview (qualitative),O19,Relationships,True,OK,,The current study uses an organizational capacity lens to explore the processes and outcomes of IORs in CSOs,p.135,
+Overview (qualitative),O20,External,False,OK,,,,
+Overview (qualitative),O21,Critical elements used,No,OK,,,,"Published 2013, before Doherty et al. (2014); critical elements not used"
+Overview (qualitative),O22,Statistical models,N/A,OK,,,,
+Overview (qualitative),O23,Other analyses,,OK,,,,
+Limitations (qualitative),Lim1,,"Examined dyadic relationships from the CSO's perspective only, without examining network interactions among parties",OK,,There are limitations to investigating dyadic relationships without also examining network interactions among parties,"p.145, 5",
+Limitations (qualitative),Lim2,,Partners' views of the relationships were not captured,Remove,,Understanding how partners view the relationship is an essential next step in order to get a more complete picture,"p.145, 5","L5 never inferred: the authors state this as a next step (already FR1), not as a limitation; the CSO-only perspective is already in Lim1"
+Limitations (qualitative),Lim3,,"Links between relationship processes and outcomes were not a specific focus, so these connections are only suggested by the data",OK,,"While not a focus here, several connections between relationship processes and outcomes were evident and warrant additional research.","p.146, 5",
+Limitations (qualitative),FR1,,"Examine how partners view the relationship, to give a more complete picture of IORs in this context",OK,,Understanding how partners view the relationship is an essential next step in order to get a more complete picture,"p.145, 5",
+Limitations (qualitative),FR4,,"Use multiple and diverse paradigms, e.g., a critical theory lens to examine power asymmetries, conflict and privilege within relationships",OK,,Future research could also promote new ways of thinking about interorganizational relationships in community sport through the use of multiple and diverse paradigms.,"p.146, 5",
+Limitations (qualitative),FR-new,,,Missing,"Examine the link between the way partnerships are managed and various outcomes, to understand the contribution of IORs to organisational capacity","future research could examine the link between the particular way partnerships are managed and various outcomes (cf. Brinkerhoff, 2002).","p.146, 5",L5: explicit future-research statement in the conclusions; FR2 slot is empty
+Limitations (qualitative),FR-new,,,Missing,"Explore whether specific relationship skills of club personnel affect program quality and future capacity building (e.g. grant applications, club administration, other partnerships)",research could explore whether specific relationship skills of club personnel impact program quality and future capacity-building endeavors such as applications for grants,"p.146, 5",L5: explicit future-research statement in the conclusions; FR3 slot is empty

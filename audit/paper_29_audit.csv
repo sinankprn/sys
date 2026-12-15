@@ -1,0 +1,50 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview,O3,DOI,https://doi.org/10.1123/jsm.2022-0022,OK,,"Journal of Sport Management, 2023, 37, 88-101 https://doi.org/10.1123/jsm.2022-0022",p.88,
+Overview,O4,Year,2023,OK,,"Journal of Sport Management, 2023, 37, 88-101","p.88; footer JSM Vol. 37, No. 2, 2023",
+Overview,O5,Journal,Journal of Sport Management,OK,,"Journal of Sport Management, 2023, 37, 88-101",p.88,
+Overview,O6,Countries,Australia; Canada; Germany; United States,OK,,"These questions are answered using quantitative survey data of CSO board members from four countries (Australia, Canada, Germany, and the United States).",p.88,
+Overview,O7,Multi-sport,Yes,OK,,"Although multiple provinces and sports were scanned, fewer CSO emails could be gathered from CSO websites than in Germany.","p.91, Data Collection",CSOs of many sports; 30% are multisport
+Overview,O8,Sports,Not specified,OK,,"Altogether, 30.0% of CSOs offered more than one sport.",p.94,No list of sports given
+Overview,O9,Approach,Quantitative,OK,,Quantitative data were collected using an online survey in four countries to assess perceived vulnerability to occupational fraud in CSOs.,p.91,
+Overview,O10,Time design,Cross-sectional,OK,,research in other contexts has compared the results of linear with ordered models and found virtually no differences for cross-sectional data,p.93,"One survey per country, 2020–21"
+Overview,O11,Research method,Survey: single wave,OK,,The survey was targeted at CSO board members and designed at the beginning of 2020.,p.91,
+Overview,O12,Data collection,Online survey,OK,,Quantitative data were collected using an online survey in four countries,p.91,
+Overview,O13,Club sample size,1256,OK,,"The empirical analysis is based on a final sample of n = 1,256 respondents across the four countries.",p.92,
+Overview,O14,Participant sample size,,OK,,The summary statistics (Table 2) show that 51.0% of CSOs in the sample were from Germany,p.94,"Respondents are analysed as CSOs (one board member each), so blank per O14 rule; the paper does not state one-per-club explicitly"
+Overview,O15,HR,True,OK,,Human resources capacity was captured by the number of members in the CSO at the end of 2019 (Members),p.93,
+Overview,O16,Financial,True,OK,,Financial capacity was measured by the CSO's annual budget in 2019 (Budget1–6) and whether the CSO had a balanced budget,p.93,
+Overview,O17,Infrastructure,True,OK,,Infrastructure and process capacity was captured by whether the CSO owns a sport facility (Own facilities),p.93,
+Overview,O18,Planning,True,OK,,Planning and development capacity was measured by three items reflecting whether the CSO has a strategic plan (Strategic plan),p.93,
+Overview,O19,Relationships,True,OK,,Relationship and network capacity was captured by the number of relationships the CSO has with other institutions,p.93,
+Overview,O20,External,False,OK,,"The analysis also controls for the country (Australia and Germany), with the Canadian and United States subsample being combined",p.93,Country and multisport are structural controls (Other); no external factors measured
+Overview,O21,Critical elements used,No,OK,,"insufficient organizational capacity, which is the ability to draw on various assets and resources to achieve organizational objectives (Doherty et al., 2014",p.88,Doherty et al. (2014) cited only for the capacity definition; critical elements not used (O21 rule)
+Overview,O22,Statistical models,Linear regression (OLS); Factor analysis (EFA/CFA),OK,,"Third, a set of linear regression analyses was estimated to examine the relationship between organizational capacity and vulnerability to fraud.",p.93; p.95,
+Overview,O23,Other analyses,Correlation / bivariate tests,OK,,Construct validity was assessed by correlating the fraud vulnerability index with its two dimensions and with the two global fraud vulnerability measures,p.94,"Correlations answer RQ(a), scale validation"
+Indicators,V1,all,Fraud vulnerability | Outcome (DV) | Other | composite index | Composite index / factor,OK,,The five dependent variables were the composite and global measures of perceived vulnerability to fraud.,p.93; Table 4,
+Indicators,V2,all,Procedural dimension | Outcome (DV) | Other | Composite (8 items) | Composite,OK,,Procedural dimension (Cronbach's α = .813),"p.94, Table 3; Table 4",Proc1–Proc8 = 8 items
+Indicators,V3,all,Financial dimension | Outcome (DV) | Other | Composite (5 items) | Composite,OK,,Scale reliability can be improved by removing the last item of the financial dimension (Fin6),"p.94, Table 3",Fin1–Fin5 after Fin6 removed = 5 items
+Indicators,V4,all,Fraud vulnerability pre | Outcome (DV) | Likert,OK,,Vulnerability to fraud before scale (global measure: 1 = no risk; 5 = very high risk),"p.92, Table 2",
+Indicators,V5,all,Fraud vulnerability post | Outcome (DV) | Likert,OK,,Vulnerability to fraud after scale (global measure: 1 = very unlikely; 5 = very likely),"p.92, Table 2",
+Indicators,V6,all,Members | Predictor | HR | Categorical / ordinal bands,OK,,CSOs with between 101 and 500 members scored significantly higher on vulnerability than those with up to 100 members,p.95; Table 2,
+Indicators,V7,all,Volunteer rate | Predictor | HR | Ratio,OK,,Share of members engaging in voluntary work (in percentages),"p.92, Table 2",
+Indicators,V8,all,Paid staff | Predictor | HR | Binary,OK,,employing paid staff significantly increased the perception of fraud vulnerability,p.95,
+Indicators,V9,all,Budget 1 to 6 | Predictor | Financial | Categorical / ordinal bands,OK,,Financial capacity was measured by the CSO's annual budget in 2019 (Budget1–6),p.93,
+Indicators,V10,all,Budget balanced | Predictor | Financial | Binary,OK,,Having a balanced budget had a significant negative effect in three out of five models,p.95,
+Indicators,V11,all,Own facilities | Predictor | Infrastructure | Binary,OK,,CSO owns sports facilities (1 = yes),"p.92, Table 2",
+Indicators,V12,all,Other facilities | Predictor | Infrastructure | Binary,OK,,CSO uses sport facilities by the community or other institutions (1 = yes),"p.92, Table 2",
+Indicators,V13,I7,Trust | I7=Likert / rating scale,Fix,Composite index / factor,The empirical analysis employs a mean index obtained by adding up the items and dividing the score by the number of items (Trust).,p.93,"I7: 21-item mean index, scored as a composite"
+Indicators,V14,all,Strategic plan | Predictor | Planning | Binary,OK,,CSO has a strategic plan (1 = yes),"p.92, Table 2",
+Indicators,V15,all,Quali coach plan | Predictor | Planning | Binary,OK,,CSO has a plan for advancing the qualifications of coaches (1 = yes),"p.92, Table 2",
+Indicators,V16,all,Dev staff plan | Predictor | Planning | Binary,OK,,CSO has a plan for education and professional development of its board members and staff (1 = yes),"p.92, Table 2",
+Indicators,V17,all,Relationships | Predictor | Relationship and Network | Categorical / ordinal bands,OK,,CSOs with any number of relationships between other organizations scored significantly lower on the fraud vulnerability index,p.96,
+Indicators,V18,all,Multisports | Control | Other | Binary,OK,,This information was converted into a binary measure reflecting whether the CSO offers only one sport or multiple sports (Multisports).,"p.93, Control Variables",Effect not interpreted
+Indicators,V19,I3,Country | I3=Control,Unsure,Predictor (IV)?,Board members of CSOs in Germany perceive their organization as significantly less vulnerable to fraud compared with their Australian counterparts.,p.95,"§3.1: listed under Control Variables, but the country effect is reported and interpreted in Results and FR3 refers to 'country-specific differences'; Predictor if interpretation counts"
+Limitations,Lim1,Limitation,Sensitivity of topic; small North American subsample,OK,,This study's first limitation might be associated with the sensitivity of the topic: The comparably small North American subsample might partially result,p.98,
+Limitations,Lim2,Limitation,Survey during COVID-19,OK,,"Also, the survey was distributed during the COVID-19 pandemic. It is possible that many CSOs had to deal with the immediate consequences",p.98,
+Limitations,Lim3,Limitation,Professional identities of board-member respondents,OK,,A second limitation is that our findings might have been affected by the professional identities of respondents who were board members.,p.98,
+Limitations,Lim4,Limitation,Only total annual budget,OK,,Another limitation is that the present study only included total annual budget and did not distinguish between different types of revenue sources.,p.98,
+Limitations,Lim5,Limitation,Subsamples differ in size; pooled sample only,Remove,,The empirical analysis was conducted for the full sample as the country-specific subsamples differ in size and the North American subsample was considered too small,"p.93, Empirical Analysis","L5: taken from the method section, not from the limitations passage (p.98); not stated as a limitation"
+Limitations,FR1,Future research,New recruitment strategies for sensitive topics,OK,,Future research should consider new strategies for participant recruitment in research focusing on such sensitive topics where data collection is particularly challenging.,p.98,
+Limitations,FR2,Future research,Survey other internal and external stakeholders,OK,,Future research should survey other internal and maybe also external stakeholders of CSOs to get a more holistic picture,p.98,
+Limitations,FR3,Future research,"Qualitative research on country, size, paid staff",OK,,future qualitative research should explore perceived vulnerability to fraud to shed light on some of the present findings with respect to country-specific differences,p.98,
+Limitations,FR4,Future research,Revenue portfolio and fraud,OK,,Future research should examine how a CSO's revenue portfolio affects vulnerability to fraud.,p.98,

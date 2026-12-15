@@ -205,6 +205,98 @@ def evidence_items(pid, sheets, group, doc, problems):
     return items
 
 
+# ---------- second check: the independent audit (audit/paper_XX_audit.csv) ----------
+FIELD_CODES = {"role": "I3", "dimension": "I4", "indicator": "I5", "name": "I5", "definition": "I6",
+               "measure type": "I7", "measure": "I7"}
+
+
+def audit_fields(field, value):
+    """{code: value} from an audit row's Field and Correct value, or None when it can't be applied as is."""
+    v = value.strip()
+    if re.search(r"\bI[3-7]\s*=", v):                       # "I3 = …; I7 = …" or "I3 = … | I4 = …"
+        parts = re.split(r"(?:^|[;|]\s*)(I[3-7])\s*=\s*", v)
+        return {parts[i]: parts[i + 1].strip(" ;|") for i in range(1, len(parts) - 1, 2)}
+    f = field.strip()
+    codes = re.findall(r"I[3-7]", f) or ([FIELD_CODES[f.lower()]] if f.lower() in FIELD_CODES else [])
+    if len(codes) == 1 and v and "?" not in v and not v.lower().startswith(("drop ", "split", "remove")):
+        return {codes[0]: v}
+    return None
+
+
+def audit_notes(pid, sheets, group, doc):
+    """Disagreements become notes on the row they concern; 'Missing' rows become new-row items."""
+    f = ROOT / "audit" / f"paper_{pid:02d}_audit.csv"
+    if not f.exists():
+        return [], [], []
+    df = pd.read_csv(f, dtype=str, keep_default_na=False)
+    notes, new_items, ok = [], [], []
+    for i, r in df.iterrows():
+        verdict, item, field = r["Verdict"].strip().title(), r["Item"].strip(), r["Field"].strip()
+        sec = r["Sheet"].split(" ")[0]
+        sheet = f"{sec} ({group})"
+        if sheet not in sheets:
+            continue
+        units = []
+        if sec == "Overview":
+            m = re.match(r"^(O\d+)", item)
+            if m: units = ["ov|" + m.group(1)]
+        elif sec == "Indicators":
+            for a, b in re.findall(r"V(\d+)(?:\s*[–-]\s*V(\d+))?", item if not item.startswith(("V-new", "New")) else ""):
+                units += [f"v|{n - 1}" for n in range(int(a), int(b or a) + 1)]
+        elif sec == "Limitations":
+            m = re.match(r"^(Lim|FR)(\d+)$", item)
+            if m:
+                typ = "Limitation" if m.group(1) == "Lim" else "Future research"
+                sh = sheets[sheet]; iT, iN = sh["codes"].index("L3"), sh["codes"].index("L4")
+                rows = [x for x in sh["rows"] if x["pid"] == pid]
+                units = [f"l|{k}" for k, x in enumerate(rows) if x["vals"][iT] == typ and x["vals"][iN] == m.group(2)]
+        if verdict == "Ok":
+            ok += [f"{sheet}|{pid}|{u}" for u in units]
+            continue
+        page, boxes = locate(doc, r["Quote"], r["Location"])
+        base = {"pid": pid, "sheet": sheet, "verdict": verdict, "field": field, "value": r["Correct value"],
+                "current": r["Current"], "reason": r["Reason"], "quote": r["Quote"], "location": r["Location"],
+                "page": page, "boxes": boxes}
+        if verdict == "Missing":
+            nid = f"{pid}-A{i + 1}"
+            if sec == "Indicators":
+                v = r["Correct value"]
+                if "=" in v:
+                    sug = audit_fields("all", v) or {}
+                else:
+                    parts = [x.strip() for x in v.split("|")]
+                    order = ["I3", "I4", "I6", "I7"] if item.startswith("New:") else ["I5", "I3", "I4", "I6", "I7"]
+                    sug = dict(zip(order, parts)) if len(parts) == len(order) else {"I6": v}
+                if item.startswith("New:"):
+                    sug["I5"] = item[4:].strip()
+                sug = {c: sug.get(c, "") for c in ("I5", "I3", "I4", "I6", "I7")}
+                new_items.append(dict(base, id=nid, tag=f"2nd check V+", sheet=sheet, col="VAR",
+                                      key={"n": str(900 + i), "new": True}, field=sug["I5"], category="",
+                                      suggested=sug, status="Add", basis="2nd check", reasoning=r["Reason"],
+                                      table=None, audit=True))
+            elif sec == "Limitations":
+                typ = "Future research" if item.startswith("FR") or field.startswith("Future") else "Limitation"
+                new_items.append(dict(base, id=nid, tag="2nd check " + ("FR+" if typ != "Limitation" else "Lim+"),
+                                      sheet=sheet, col="L5", key={"type": typ, "no": "new", "new": True},
+                                      field="L5", category="", suggested=r["Correct value"], status="Add",
+                                      basis="2nd check", reasoning=r["Reason"], audit=True))
+            continue
+        if not units:
+            continue
+        val = r["Correct value"].strip()
+        if sec == "Overview":
+            code = units[0].split("|")[1]
+            blank = val.lower() in ("(blank)", "blank", "(empty)")
+            fields = {code: "" if blank else val} if (blank or (val and "?" not in val and not val.startswith("("))) else None
+        elif sec == "Indicators":
+            fields = None if verdict == "Remove" else audit_fields(field, val)
+        else:
+            fields = {"L5": val} if verdict == "Fix" and val else None
+        for u in units:
+            notes.append(dict(base, id=f"A{pid}-{i + 1}-{u}", unit=u, fields=fields))
+    return notes, new_items, ok
+
+
 def table_info(doc, tables, r, ov, pid, problems):
     """The table row the variable comes from: {page, boxes, label}, 'none' (not in a table) or None."""
     if not doc:
@@ -288,9 +380,15 @@ def main():
                          "labels": [pg.get_label() or str(i + 1) for i, pg in enumerate(doc)]}
         items += evidence_items(pid, sheets, p["group"], doc, problems)
     items = reconcile(sheets, items, problems)
+    audit, audit_ok = [], []
+    for pid, p in sorted(papers.items()):
+        pdf = ROOT / "papers" / f"paper_{pid:02d}.pdf"
+        notes, new_items, ok = audit_notes(pid, sheets, p["group"], pymupdf.open(pdf) if pdf.exists() else None)
+        audit += notes; audit_ok += ok
+        items += reconcile(sheets, new_items, problems)
     has_evidence = sorted({i["pid"] for i in items})
     data = {"sheets": sheets, "reviewed": reviewed, "papers": papers, "items": items, "pdfs": pdfs,
-            "wbHash": hashlib.sha256(open(WB, "rb").read()).hexdigest()[:16], "options": OPTIONS, "multi": MULTI, "withEvidence": has_evidence, "reviewedFill": REVIEWED,
+            "wbHash": hashlib.sha256(open(WB, "rb").read()).hexdigest()[:16], "options": OPTIONS, "multi": MULTI, "withEvidence": has_evidence, "reviewedFill": REVIEWED, "audit": audit, "auditOk": sorted(set(audit_ok)),
             "built": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")}
     wb64 = base64.b64encode(WB.read_bytes()).decode()
 
@@ -307,7 +405,8 @@ def main():
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
     print(f"Wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1e6:.1f} MB): {len(items)} items, "
-          f"papers with evidence: {has_evidence}")
+          f"papers with evidence: {has_evidence}; 2nd check: {len(audit)} notes, "
+          f"{sum(1 for i in items if i.get('audit'))} new rows, {len(set(audit_ok))} rows agreed")
     for p in problems:
         print("  !", p)
 

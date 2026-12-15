@@ -1,0 +1,25 @@
+Sheet,Item,Field,Current,Verdict,Correct value,Quote,Location,Reason
+Overview (qualitative),O3,DOI,https://doi.org/10.1123/jsm.26.3.213,OK,,,,
+Overview (qualitative),O4,Year,2012,OK,,"Journal of Sport Management, 2012, 26, 213-223 ©2012 Human Kinetics, inc.",p.213,
+Overview (qualitative),O5,Journal,Journal of Sport Management,OK,,,,
+Overview (qualitative),O6,Countries,Canada,OK,,,,
+Overview (qualitative),O7,Multi-sport,No,OK,,,,
+Overview (qualitative),O8,Sports,Football (soccer),OK,,The unique feature in this case was that the extemal parties were also members of the CSO as soccer players.,p.221,
+Overview (qualitative),O9,Approach,Qualitative,OK,,,,
+Overview (qualitative),O10,Time design,Longitudinal,OK,,"We collected data shortly before the EGS was introduced in the fall indoor league (pre roll-out), and six months after the EGS roll-out date","p.217, Method",Same CSO and same interviewees measured pre and post roll-out
+Overview (qualitative),O11,Research method,Case study,OK,,"This study used a case study approach (Stake, 2003) for two reasons.","p.217, Method",
+Overview (qualitative),O12,Data collection,Interviews; Focus groups; Observation,OK,,"Data were collected from interviews, focus groups, and observations.","p.217, Method",
+Overview (qualitative),O13,Club sample size,1,OK,,,,
+Overview (qualitative),O14,Participant sample size,,Fix,9 interviewees (plus 2 focus groups with registered players; number of players not stated),We conducted semi-structured interviews with nine key individuals from the CSO and software development company.,"p.217, Method",O14: interview and focus-group participants are always counted; blank only for one-respondent-per-club surveys
+Overview (qualitative),O15,HR,True,OK,,,,
+Overview (qualitative),O16,Financial,True,OK,,"The availability of financial resources was important at all stages of innovation because the EGS cost approximately $45,000 CDN",p.220,
+Overview (qualitative),O17,Infrastructure,True,OK,,"Since the CSO owned their facilities, they had control over improvements and changes to their infrastructure",p.219,
+Overview (qualitative),O18,Planning,False,Unsure,TRUE?,It was important to have a strategic-thinking president to connect the particular innovation to the larger plan of the CSO,p.222; p.218,"Strategic planning/vision (a Planning element) is analysed as a determinant, but the authors place it under managerial determinants, not organisational capacity; reviewer to decide"
+Overview (qualitative),O19,Relationships,True,OK,,"Another important aspect of their organizational capacity was an existing, strong, working relationship with a local software development company.",p.220,
+Overview (qualitative),O20,External,True,OK,,Having involved and interested external parties was the main environmental determinant.,"p.221, Conclusion",Findings are coded and reported under an environmental-level category (§1.2)
+Overview (qualitative),O21,Critical elements used,No,OK,,,,Doherty et al. (2014) not used; capacity framed with Hall et al. (2003)
+Overview (qualitative),O22,Statistical models,N/A,OK,,,,
+Overview (qualitative),O23,Other analyses,,OK,,,,
+Limitations (qualitative),FR2,,"Study a variety of innovation types in CSOs (e.g. new programs and services, new administrative systems)",Fix,"Examine determinants and processes of innovation in a broad range of CSOs (e.g. completely volunteer run, limited financial capacity) and across a variety of innovations (e.g. new programs and services, new administrative systems)","additional research might examine determinants and processes of innovation in a broad range of CSOs (e.g., completely volunteer run, limited financial capacity)",p.222,L5: the authors' statement covers both a broad range of CSOs and innovation types; the CSO part is dropped (no FR1 exists)
+Limitations (qualitative),FR3,,"Examine and highlight determinants that counter, halt or block progress with innovation",OK,,"We recommend that future research examine and highlight those determinants that counter, halt, or block progress with innovation.",p.222,
+Limitations (qualitative),Lim-new,,,Missing,Study did not examine the determinants that work against the innovation process (e.g. referee resistance),Our study did not delve into the determinants that work against the innovation process.,p.222,"L5: no limitations section, so explicit statements in the discussion count; this is an explicit limitation"

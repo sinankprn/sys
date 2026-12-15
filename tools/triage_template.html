@@ -73,6 +73,12 @@ main{flex:1;display:grid;grid-template-columns:250px minmax(420px,1fr) minmax(38
 .chip.match{background:var(--ok);border-color:var(--ok-line)}
 .chip.basis{background:#f3f0fa;border-color:#cdbfe9;color:#4a3a78}
 .chip.your{background:#1f2d3d;border-color:#1f2d3d;color:#fff}
+.chip.agree{background:#e6f4ea;border-color:#7cc394;color:#1d6b3a}
+.chip.aud{background:#ede7fb;border-color:#8f74d6;color:#3e2a7a;font-weight:600}
+.audit{border:1px solid #cbbcf0;background:#f7f4fe;border-radius:6px;padding:6px 9px;margin:7px 0}
+.audit.open{border-color:#8f74d6;box-shadow:inset 3px 0 0 #8f74d6}
+.audit .acts{margin-top:5px}
+.b .a2{display:inline-block;background:#8f74d6;color:#fff;border-radius:7px;padding:0 4px;margin-left:3px;font-size:10px}
 .grid2{display:grid;grid-template-columns:92px 1fr;gap:3px 10px;margin:6px 0;font-size:13.5px}
 .grid2 .k{color:var(--muted);font-size:12px;padding-top:1px}
 .val{white-space:pre-wrap;word-break:break-word}
@@ -242,7 +248,7 @@ const COLNAMES = {I3:'Role',I4:'Dimension',I5:'Indicator',I6:'Definition',I7:'Me
 /* ---------- state ---------- */
 let WB_B64 = document.getElementById('wb64').textContent.trim();
 let WB_NAME = 'built-in copy (' + D.built + ')';
-const STORE = 'triage-v1';
+const STORE = 'triage-v2';   // v2: review restarted 2026-12-15 (all colours cleared)
 let S = {dec:{}, edits:{}, reviewed:{}, added:{}, ok:{}};   // dec[itemId] = {choice, fields:{col:{choice,value}}, value, note}
 try { Object.assign(S, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e) {}
 S.ok = S.ok || {};
@@ -257,6 +263,20 @@ const colIdx = (sheet, code) => D.sheets[sheet].codes.indexOf(code);
 const itemsOf = (pid, sec) => D.items.filter(i => i.pid == pid && i.sheet === sheetName(pid, sec));
 const markedReviewed = (pid, sec) => !!S.reviewed[`${sheetName(pid, sec)}|${pid}`];
 const needsDecision = it => it.status !== 'Matches';
+/* ---------- second check (independent audit of the extraction against the papers) ---------- */
+const AUD = {}; (D.audit || []).forEach(a => (AUD[`${a.sheet}|${a.pid}|${a.unit}`] = AUD[`${a.sheet}|${a.pid}|${a.unit}`] || []).push(a));
+const AOK = new Set(D.auditOk || []);
+const audById = id => (D.audit || []).find(a => a.id === id);
+const normV = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+const audRow = a => a.unit.startsWith('ov|') ? 0 : +a.unit.split('|')[1];
+function auditAgrees(a) {   // the value that will be exported already equals the second check's value
+  return !!a.fields && Object.entries(a.fields).every(([c, v]) => normV(finalVal(a.sheet, a.pid, audRow(a), c)) === normV(v));
+}
+function auditOpen(a, u) {
+  const d = S.dec[a.id]; if (d && d.choice) return false;
+  if (a.verdict === 'Remove') return u.st !== 'remove';
+  return !auditAgrees(a);
+}
 function itemOpen(it) { const d = S.dec[it.id]; return !(d && d.choice); }
 
 /* ---------- review states ----------
@@ -350,6 +370,14 @@ function units(pid, sec) {
     out.push({kind: sec === 'Indicators' ? 'newvar' : 'newlim', key:'n|'+it.id, sheet, pid, it, type: it.key.type, st});
   });
   (S.added[sheet + '|' + pid] || []).forEach((m, j) => out.push({kind:'manual', key:'m|'+j, sheet, pid, j, m, st:'done'}));
+  for (const u of out) {   // second-check disagreements reopen a row, even one already green
+    const k = `${sheet}|${pid}|${u.key}`;
+    u.aud = AUD[k] || []; u.audOk = AOK.has(k);
+    u.audOpen = u.aud.filter(a => auditOpen(a, u)).length;
+    if (u.audOpen && !['remove','unsure'].includes(u.st)) u.st = 'decide';
+    else if (!u.audOpen && u.aud.some(a => (S.dec[a.id] || {}).choice === 'unsure') && ['wb','check'].includes(u.st)) u.st = 'unsure';
+    if (u.it && u.it.audit && u.st === 'add') u.audOpen = 1;
+  }
   return out;
 }
 const wasReviewed = (pid, sec) => { const v = D.reviewed[`${sheetName(pid, sec)}|${pid}`]; return v === 'all' || (v === 'part' && !itemsOf(pid, sec).length); };
@@ -361,7 +389,7 @@ function paperStats(pid) {
     const n = {}; Object.keys(ST).forEach(k => n[k] = 0); u.forEach(x => n[x.st]++);
     const finished = u.filter(x => FINISHED.has(x.st)).length;
     out[sec] = {reviewed: wasReviewed(pid, sec), marked: markedReviewed(pid, sec), items: itemsOf(pid, sec).length,
-                total: u.length, finished, n, decide: n.decide + n.add, open: n.decide + n.add + n.check};
+                total: u.length, finished, n, decide: n.decide + n.add, open: n.decide + n.add + n.check, aud: u.filter(x => x.audOpen).length};
     out[sec].complete = (out[sec].reviewed || out[sec].marked || finished === u.length) && !n.decide;   // every unit finished, nothing left to decide
   }
   return out;
@@ -397,7 +425,7 @@ function renderSide() {
       const tip = `${sec}: ${x.finished} of ${x.total} finished · ${x.n.decide} to decide · ${x.n.add} new rows · ${x.n.check} to check${x.n.unsure ? ' · ' + x.n.unsure + ' unsure' : ''}`;
       if (!x.items && !x.finished) return `<span class="b none" title="${sec}: no evidence prepared">${short} –</span>`;
       const cls = x.decide ? 'open' : x.finished === x.total ? 'done' : x.finished ? 'part' : 'none';
-      return `<span class="b ${cls}" title="${tip}">${short} ${x.finished}/${x.total}</span>`;
+      return `<span class="b ${cls}" title="${tip}${x.aud ? ' · ' + x.aud + ' second-check flags' : ''}">${short} ${x.finished}/${x.total}${x.aud ? `<span class="a2">2nd ${x.aud}</span>` : ''}</span>`;
     }).join('');
     h += `<div class="paper ${cur.pid===pid?'sel':''}" data-pid="${pid}">
       <div class="ref">${pid}. ${esc(P[pid].ref)}</div>
@@ -410,9 +438,9 @@ function renderSide() {
 }
 
 function renderProgress() {
-  let decide = 0, check = 0;
-  for (const pid in P) for (const x of Object.values(paperStats(+pid))) if (!x.complete) { decide += x.decide; check += x.n.check; }
-  $('#progress').textContent = `${decide} to decide · ${check} to check`;
+  let decide = 0, check = 0, aud = 0;
+  for (const pid in P) for (const x of Object.values(paperStats(+pid))) { aud += x.aud; if (!x.complete) { decide += x.decide; check += x.n.check; } }
+  $('#progress').textContent = `${decide} to decide · ${check} to check · ${aud} second-check flags`;
 }
 
 /* ---------- middle panel ---------- */
@@ -443,8 +471,9 @@ function renderMid() {
     <div class="tabs">${tabs}</div></div>`;
   const sec = cur.sec, x = st[sec];
   const legend = [['all','All', x.total], ['open','Still open', x.n.decide + x.n.add + x.n.check + x.n.unsure],
+    ...(x.aud ? [['audit','2nd check disagrees', x.aud]] : []),
     ...Object.keys(ST).filter(k => x.n[k]).map(k => [k, ST[k].label, x.n[k]])]
-    .map(([k, l, c]) => `<button data-stf="${k}" class="${(cur.stFilter||'all')===k?'on':''}" title="${ST[k] ? ST[k].tip : ''}">${ST[k] ? `<span class="sw" style="background:var(--st-${k})"></span>` : ''}${l} ${c}</button>`).join('');
+    .map(([k, l, c]) => `<button data-stf="${k}" class="${(cur.stFilter||'all')===k?'on':''}" title="${ST[k] ? ST[k].tip : k === 'audit' ? 'Rows where the independent second check of the paper disagrees with the sheet' : ''}">${ST[k] ? `<span class="sw" style="background:var(--st-${k})"></span>` : k === 'audit' ? '<span class="sw" style="background:#8f74d6"></span>' : ''}${l} ${c}</button>`).join('');
   h += `<div class="secbar">
       ${progBar(x.n, x.total)}<span class="small">${x.finished}/${x.total} finished</span>
       <span class="grow"></span>
@@ -456,7 +485,7 @@ function renderMid() {
   if (!x.items && !x.reviewed) h += `<div class="note-info">No evidence has been prepared for this section. The current values are shown below and can be confirmed or edited.</div>`;
   if (sec === 'Indicators') h += `<div class="note-info">Same three steps for every variable: <b>1</b> click <b>▦ Table row</b> (or the text quote) to check it in the PDF · <b>2</b> decide each <span style="background:var(--st-decide-bg);padding:0 4px;border-radius:3px">amber</span> field (Accept / Keep) · <b>3</b> click <b>✓ Row checked</b>. Finished rows fold up; click one to open it again.</div>`;
   const f = cur.stFilter || 'all';
-  const show = u => f === 'all' || (f === 'open' ? !FINISHED.has(u.st) : u.st === f);
+  const show = u => f === 'all' || (f === 'open' ? !FINISHED.has(u.st) : f === 'audit' ? !!u.audOpen : u.st === f);
   let lastType = null, body = '';
   for (const u of units(pid, sec)) {
     if (sec === 'Limitations' && u.type && u.type !== lastType) { lastType = u.type; body += `<h3 style="margin:14px 14px 0;font-size:14px">${u.type === 'Limitation' ? 'Limitations' : 'Future research'}</h3>`; }
@@ -504,7 +533,10 @@ function pillText(u) {
 }
 function cardHead(u, tag, title, extra) {
   const fin = FINISHED.has(u.st) && cur.expanded.has(u.key);
-  return `<div class="hd"><span class="tag">${tag}</span><span class="fld">${title}</span>${extra || ''}<span class="grow"></span>
+  const a2 = u.audOpen ? '<span class="chip aud" title="The independent second check disagrees: see the purple box">2nd check disagrees</span>'
+    : u.audOk && !(u.aud || []).length ? '<span class="chip agree" title="An independent second check of this row against the paper agreed with it">✓✓ double-checked</span>'
+    : (u.aud || []).length ? '<span class="chip agree" title="The second check\'s point is settled">✓ 2nd check settled</span>' : '';
+  return `<div class="hd"><span class="tag">${tag}</span><span class="fld">${title}</span>${extra || ''}${a2}<span class="grow"></span>
     ${fin ? `<button data-collapse="${esc(u.key)}" style="font-size:11px;padding:0 7px">fold ▴</button>` : ''}
     <span class="pill st-${u.st}" title="${esc(ST[u.st].tip)}">${pillText(u)}</span></div>`;
 }
@@ -541,12 +573,51 @@ function renderUnit(u) {
   const ev = u.it ? (isVar ? tableHtml(u.it) + (u.it.quote ? '<div class="qlbl">Text</div>' : '') : '') +
     (u.ev || [u.it]).map(it => quoteHtml(it) + (it.reasoning ? `<div class="reason">${esc(it.reasoning)}</div>` : '')).join('') : '';
   const basis = u.it && u.it.basis ? `<span class="chip basis" title="Stated = the paper says it directly; Inferred = a judgement">${esc(u.it.basis)}</span>` : '';
-  if (u.kind === 'ov') return open + cardHead(u, tag, title, basis) + ovBody(u) + ev + actions(u.it, {sheet:u.sheet, pid:u.pid, row:0, code:u.code, cur:curVal(u.sheet, u.pid, 0, u.code)}) + '</div>';
-  if (u.kind === 'var') return open + cardHead(u, tag, title, basis) + varBody(u) + ev + varActions(u) + '</div>';
-  if (u.kind === 'lim') return open + cardHead(u, tag, title, basis) + limBody(u) + ev + limActions(u) + '</div>';
+  if (u.kind === 'ov') return open + cardHead(u, tag, title, basis) + auditBox(u) + ovBody(u) + ev + actions(u.it, {sheet:u.sheet, pid:u.pid, row:0, code:u.code, cur:curVal(u.sheet, u.pid, 0, u.code)}) + '</div>';
+  if (u.kind === 'var') return open + cardHead(u, tag, title, basis) + auditBox(u) + varBody(u) + ev + varActions(u) + '</div>';
+  if (u.kind === 'lim') return open + cardHead(u, tag, title, basis) + auditBox(u) + limBody(u) + ev + limActions(u) + '</div>';
   if (u.kind === 'newvar') return open + cardHead(u, tag, title, basis) + newVarBody(u) + ev + newActions(u, 'row') + '</div>';
   if (u.kind === 'newlim') return open + cardHead(u, tag, title, basis) + newLimBody(u) + ev + newActions(u, 'point') + '</div>';
   return `<div class="card st-done">${cardHead(u, tag, title)}` + manualBody(u) + '</div>';
+}
+function auditBox(u) {
+  if (!u.aud || !u.aud.length) return '';
+  return u.aud.map(a => {
+    const d = S.dec[a.id] || {}, open = auditOpen(a, u), agree = !d.choice && !open;
+    const val = a.fields ? Object.entries(a.fields).map(([c, v]) => `${u.kind === 'var' ? esc(COLNAMES[c] || c) + ': ' : ''}<b>${shownVal(v)}</b>`).join('<br>') : a.value ? esc(a.value) : '';
+    const lbl = a.page != null && D.pdfs[a.pid] ? `→ p. ${D.pdfs[a.pid].labels[a.page]}` : a.location ? esc(a.location) : '';
+    const can = a.verdict === 'Remove' || a.fields;
+    const sugOf = c => !u.it || !needsDecision(u.it) ? '' : typeof u.it.suggested === 'object' ? u.it.suggested[c] : u.it.suggested;
+    const both = a.verdict === 'Remove' ? !!(u.it && u.it.status === 'Remove')
+      : !!a.fields && Object.entries(a.fields).every(([c, v]) => normV(sugOf(c)) === normV(v) && sugOf(c));
+    const btn = (act, t, cls) => `<button data-aact="${act}" data-aid="${esc(a.id)}" data-ukey="${esc(u.key)}" class="${cls || ''} ${d.choice === act ? 'on' : ''}">${t}</button>`;
+    return `<div class="audit ${open ? 'open' : ''}">
+      <div><span class="chip aud">2nd check: ${esc(a.verdict)}</span>${a.field && !/^all$/i.test(a.field) ? ` <span class="small">${esc(a.field)}</span>` : ''}
+        ${agree ? ' <span class="chip agree">sheet already matches</span>' : both ? ' <span class="chip agree" title="The first check (evidence) suggested the same change">both checks agree</span>' : ''}${yourChoice(d.choice === 'use' ? {choice:'accept'} : d)}</div>
+      ${val ? `<div class="val new" style="margin:4px 0">${a.verdict === 'Remove' ? '' : 'Should be: '}${val}</div>` : ''}
+      ${a.verdict === 'Remove' ? '<div class="small" style="color:var(--st-remove)">Second check: remove this row.</div>' : ''}
+      ${a.current && !a.fields ? `<div class="small">Sheet had: ${esc(a.current)}</div>` : ''}
+      ${a.reason ? `<div class="reason">${esc(a.reason)}</div>` : ''}
+      ${a.quote ? `<div class="quote" data-ajump="${esc(a.id)}" title="Show in the PDF">“${esc(a.quote)}” <span class="pg">${lbl}</span>${a.boxes && a.boxes.length ? '' : '<span class="nf">page only, quote not highlighted</span>'}</div>` : ''}
+      ${agree ? '' : `<div class="acts">${can ? btn('use', a.verdict === 'Remove' ? 'Remove row' : 'Use 2nd-check value', 'go') : ''}${btn('keep', 'Keep sheet value')}${btn('unsure', 'Unsure')}${!can ? '<span class="small">No value to apply automatically: edit the row below if needed, then Keep.</span>' : ''}</div>`}
+    </div>`;
+  }).join('');
+}
+function auditAct(act, a, u) {   // use / keep / unsure on a second-check note; click again to undo
+  const d = S.dec[a.id] || {}, choice = d.choice === act ? null : act, row = audRow(a);
+  const it = u.it, rk = `${a.sheet}|${a.pid}|${row}|__remove`;
+  const undoUse = d.choice === 'use';
+  if (undoUse || choice === 'use') {
+    if (a.verdict === 'Remove') {
+      if (it) { setDec(it.id, {choice: choice ? 'remove' : null}); applyItemEdit(it, choice ? 'remove' : null); }
+      if (choice) S.edits[rk] = true; else delete S.edits[rk];
+    } else for (const [c, v] of Object.entries(a.fields || {})) {
+      const k = cellKey(a.sheet, a.pid, row, c), cv = curVal(a.sheet, a.pid, row, c);
+      if (u.kind === 'var') { const di = it ? S.dec[it.id] || {} : {}; setVarField({sheet:a.sheet, pid:a.pid, row}, c, choice ? v : (a.before || {})[c] ?? cv, it, di); if (it) S.dec[it.id] = di; }
+      else if (choice) { if (v === cv) delete S.edits[k]; else S.edits[k] = v; } else delete S.edits[k];
+    }
+  }
+  setDec(a.id, {choice});
 }
 function ovBody(u) {
   const k = cellKey(u.sheet, u.pid, 0, u.code), edited = k in S.edits, cv = curVal(u.sheet, u.pid, 0, u.code);
@@ -782,6 +853,13 @@ function wireMid() {
   const seen = (el, id) => { S.seen = S.seen || {}; if (!S.seen[id]) { S.seen[id] = 1; save(); } const s1 = el.closest('.card') && el.closest('.card').querySelector('.steps .s1'); if (s1) s1.classList.add('ok'); };
   mid.querySelectorAll('[data-tjump]').forEach(q => q.onclick = e => { e.stopPropagation(); const it = itemById(q.dataset.tjump); PDF.jump(tableTarget(it)); focusCard(it.id); seen(q, it.id); });
   mid.querySelectorAll('[data-jump]').forEach(q => q.onclick = e => { e.stopPropagation(); const it = itemById(q.dataset.jump); PDF.jump(it); focusCard(it.id); seen(q, it.id); });
+  mid.querySelectorAll('[data-ajump]').forEach(q => q.onclick = e => { e.stopPropagation(); const a = audById(q.dataset.ajump); PDF.jump(a); });
+  mid.querySelectorAll('[data-aact]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const a = audById(b.dataset.aid), u = units(a.pid, cur.sec).find(x => x.key === b.dataset.ukey);
+    if (!a || !u) return;
+    auditAct(b.dataset.aact, a, u); save(); renderMid(); renderSide(); renderProgress();
+  });
   mid.querySelectorAll('.note').forEach(n => n.onchange = () => { if (n.dataset.id) { setDec(n.dataset.id, {note: n.value}); save(); } });
   mid.querySelectorAll('[data-newval]').forEach(n => n.onchange = () => {
     const d = S.dec[n.dataset.newval] || {}; d.values = d.values || {}; d.values[n.dataset.col] = n.value; S.dec[n.dataset.newval] = d; save();
@@ -1165,6 +1243,7 @@ function help() {
   <li>Each card shows the value <b>in the workbook</b>, any <b>suggested</b> value, the <b>quote</b> it comes from, and the reasoning. Click a quote to see it highlighted in the PDF.</li>
   <li><b>Overview and Limitations</b>: <b>Accept suggestion</b>, <b>Keep current</b>, <b>✓ Correct</b>, <b>Edit…</b> or <b>Unsure</b>. Click a choice again to undo it.</li>
   <li><b>Indicators</b>: the same three steps for every variable. <b>1</b> check the table row (or the quote) · <b>2</b> go through the five fields: <b>Keep</b> each one you looked at, or <b>Accept</b> the suggestion on amber fields (a field turns green once kept, accepted or edited; when all five are, the row is done) · <b>3</b> or click <b>✓ Row checked</b> to keep the whole row at once. To change a value, <b>click it</b> in the "In workbook" column (Enter saves); <b>Edit row…</b> edits all five fields at once and marks the row checked. Dropdowns have <b>Other (type your own)…</b> for values outside the codebook list. Folded (finished) cards have a <b>✎ Edit</b> button. <b>Remove row</b> deletes it on export.</li>
+  <li><b>Second check</b>: every paper was checked again, independently, against the PDF. Where it disagrees with the sheet you get a <span class="chip aud">2nd check disagrees</span> row (even if it was green) with a purple box: the value it proposes, why, and the quote (click to see it in the PDF). Choose <b>Use 2nd-check value</b>, <b>Keep sheet value</b> or <b>Unsure</b>. <span class="chip agree">both checks agree</span> = the first check suggested the same change. Rows it confirmed show <span class="chip agree">✓✓ double-checked</span>. The <b>2nd check disagrees</b> filter above the cards shows only these rows; the purple <b>2nd N</b> badges on the left count them per section.</li>
   <li>Every field you decide on is coloured green on export, as are rows you add. <b>Unsure</b> is not. <b>Mark section reviewed</b> colours the whole section green.</li>
   <li><b>⬇ Export xlsx</b> writes a new organised_extraction.xlsx with every accepted or edited value, added and removed rows and the green colouring. A list of changes is shown and can be downloaded.</li>
   </ol>
