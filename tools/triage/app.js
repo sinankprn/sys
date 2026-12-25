@@ -5,8 +5,9 @@ const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&
 const norm = v => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 const SECS = ['Overview', 'Indicators', 'Limitations'], VAR = ['I5', 'I3', 'I4', 'I6', 'I7'];
-const NAMES = {I5: 'Name', I3: 'Role', I4: 'Dimension', I6: 'Definition', I7: 'Measure', L5: 'Point', O15: 'Human resources capacity', O16: 'Financial capacity',
-  O17: 'Infrastructure and process capacity', O18: 'Planning and development capacity', O19: 'Relationship and network capacity', O20: 'External influences', O13: 'Club sample size', O14: 'Participant sample size'};
+const NAMES = {I5: 'Name', I3: 'Role', I4: 'Dimension', I6: 'Definition', I7: 'Measure', L5: 'Point', O15: 'Human resources', O16: 'Financial',
+  O17: 'Infrastructure', O18: 'Planning', O19: 'Relationships', O20: 'External', O21: 'Critical elements', O13: 'Clubs in sample', O14: 'People in sample'};
+const GROUPS = [['Publication', ['O2', 'O3', 'O4', 'O5']], ['Study', ['O6', 'O7', 'O8', 'O9', 'O10', 'O11', 'O12', 'O13', 'O14']], ['Capacity covered', ['O15', 'O16', 'O17', 'O18', 'O19', 'O20', 'O21']], ['Analysis', ['O22', 'O23']]];
 const PIDS = Object.keys(P).map(Number).sort((a, b) => a - b);
 
 /* ---------- what you decided (kept in this browser) ----------
@@ -17,7 +18,7 @@ const PIDS = Object.keys(P).map(Number).sort((a, b) => a - b);
 const STORE = 'triage-v3', OLD = 'triage-v2';
 const blank = () => ({v: 3, wbHash: D.wbHash, val: {}, ok: {}, rm: {}, keep: {}, park: {}, note: {}, add: {}, manual: {}, last: null});
 let S = blank();
-let cur = {pid: null, sec: 'Overview', key: null, only: false, ev: 0, edit: null, rule: false, note: false};
+let cur = {pid: null, sec: 'Overview', key: null, only: false, ev: 0, edit: null, rule: null, note: false, why: false, more: false};
 const undo = [];
 function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast('This browser could not save your progress. Use Menu, Save a backup.'); } }
 function change(fn) { undo.push({s: JSON.stringify(S), at: {...cur}}); if (undo.length > 60) undo.shift(); fn(); save(); }
@@ -33,7 +34,8 @@ const BYKEY = {};
 for (const pid of PIDS) for (const u of D.units[pid]) { u.pid = pid; u.props = u.props || {}; u.sheetBy = u.sheetBy || {}; u.askc = u.ask || []; u.why = u.why || []; u.ev = u.ev || []; BYKEY[uid(u)] = u; }
 const finalVal = (u, c) => { const k = cellOf(u, c); return k in S.val ? S.val[k] : sheetVal(u, c); };
 const cellDone = (u, c) => !!S.ok[cellOf(u, c)] || green(u, c);
-const cellAsks = (u, c) => !u.new && !!(u.props[c] || u.askc.includes(c) || u.askc.includes('row') && c === 'I5');
+/* a suggestion stands out only when no check backs the sheet's value; otherwise it is an optional alternative */
+const cellAsks = (u, c) => !u.new && !!(u.props[c] && !(u.sheetBy[c] || []).length || u.askc.includes(c) || u.askc.includes('row') && c === 'I5');
 const openAsks = u => u.codes.filter(c => cellAsks(u, c) && !cellDone(u, c));
 const removeOpen = u => !!u.remove && !S.rm[rowOf(u)] && !S.keep[rowOf(u)] && !u.codes.every(c => green(u, c));
 const newVals = u => ({...u.new, ...((S.add[uid(u)] || {}).vals || {})});
@@ -46,7 +48,6 @@ function state(u) {   // gone | unsure | done | ask | check
 }
 const FIN = new Set(['done', 'gone', 'skip']);
 const left = u => { const s = state(u); return s === 'ask' || s === 'check'; };
-const agreed = u => !u.new && !u.remove && u.codes.every(c => !cellAsks(u, c) && (u.sheetBy[c] || []).length === 2);
 const unitsOf = (pid, sec) => D.units[pid].filter(u => u.sec === sec);
 const secsOf = pid => SECS.filter(s => D.sheets[`${s} (${P[pid].group})`]);
 function stats(us) { const n = {total: us.length, done: 0, ask: 0, check: 0, unsure: 0}; for (const u of us) { const s = state(u); if (FIN.has(s)) n.done++; else n[s]++; } return n; }
@@ -98,44 +99,35 @@ try {
 function setCell(u, c, v) { const k = cellOf(u, c); if (v === sheetVal(u, c)) delete S.val[k]; else S.val[k] = v; S.ok[k] = 1; delete S.park[uid(u)]; }
 const cards = () => { const us = unitsOf(cur.pid, cur.sec); return cur.only ? us.filter(u => state(u) === 'ask' || u.key === cur.key) : us; };
 const curUnit = () => cur.key && BYKEY[cur.pid + '/' + cur.key];
-function options(u, c) {   // numbered answers for a column the checks question: the sheet's value first
-  const sheet = {v: sheetVal(u, c), sheet: true, by: u.sheetBy[c] || []};
-  return [sheet, ...(u.props[c] || [])];
+const settle = u => left(u) ? render() : next();          // stay while the card still has something to look at
+const tickAll = u => u.codes.forEach(c => { if (!cellDone(u, c)) S.ok[cellOf(u, c)] = 1; });
+/* Enter: what is shown is right. It never takes a suggestion. */
+function keep() {
+  const u = curUnit(); if (!u || FIN.has(state(u))) return next();
+  change(() => {
+    delete S.park[uid(u)];
+    if (u.new) S.add[uid(u)] = {...(S.add[uid(u)] || {}), c: 'skip'};
+    else { if (removeOpen(u)) S.keep[rowOf(u)] = 1; tickAll(u); }
+  }); next();
 }
-/* the question being asked now: {kind:'remove'} | {kind:'new'} | {kind:'cell', c} | null */
-function asking(u) {
-  if (!u) return null; const s = state(u);
-  if (u.new) return s === 'ask' || s === 'unsure' ? {kind: 'new'} : null;
-  if (s === 'gone') return null;
-  if (removeOpen(u)) return {kind: 'remove'};
-  const os = openAsks(u), c = os.includes(cur.live) ? cur.live : os[0]; return c ? {kind: 'cell', c} : null;
+const suggested = u => u && !FIN.has(state(u)) && (u.new ? 'new' : removeOpen(u) ? 'remove' : openAsks(u).some(c => u.props[c]) ? 'use' : null);
+/* S: take the suggestion */
+function take() {
+  const u = curUnit(), k = suggested(u); if (!k) return toast('Nothing is suggested here');
+  change(() => {
+    delete S.park[uid(u)];
+    if (k === 'new') S.add[uid(u)] = {...(S.add[uid(u)] || {}), c: 'add'}; else if (k === 'remove') S.rm[rowOf(u)] = 1;
+    else openAsks(u).filter(c => u.props[c]).forEach(c => setCell(u, c, u.props[c][0].v));
+  }); if (k === 'use') settle(u); else next();
 }
-function pick(i, code) {
-  const u = curUnit(); if (!u) return;
-  const q = code ? {kind: 'cell', c: code} : asking(u); if (!q) return;
-  if (q.kind === 'cell') {
-    const o = options(u, q.c)[i]; if (!o) return;
-    change(() => setCell(u, q.c, o.v)); cur.edit = null; settle(u);
-  } else if (q.kind === 'remove') {
-    if (i > 1) return;
-    change(() => { if (i === 0) { S.keep[rowOf(u)] = 1; if (u.codes.length === 1 && !openAsks(u).length) setCell(u, u.codes[0], finalVal(u, u.codes[0])); } else S.rm[rowOf(u)] = 1; delete S.park[uid(u)]; }); settle(u);
-  } else if (i < 2) { change(() => { S.add[uid(u)] = {...(S.add[uid(u)] || {}), c: i === 0 ? 'add' : 'skip'}; delete S.park[uid(u)]; }); settle(u); }
-}
-function confirm1() {      // Enter: everything still unticked in the open card is right
-  const u = curUnit(); if (!u) return next();
-  if (cur.edit) return;
-  if (asking(u) && state(u) !== 'unsure') { const l = $('.f.live, .opts'); if (l) { l.classList.remove('flash'); void l.offsetWidth; l.classList.add('flash'); } return; }
-  if (state(u) === 'unsure' || FIN.has(state(u))) return next();
-  change(() => u.codes.forEach(c => { if (!cellDone(u, c)) S.ok[cellOf(u, c)] = 1; })); next();
-}
-function tick(c) { const u = curUnit(), k = cellOf(u, c); change(() => { if (S.ok[k]) { delete S.ok[k]; delete S.val[k]; } else S.ok[k] = 1; delete S.park[uid(u)]; }); settle(u); }
-function settle(u) { if (left(u)) render(); else next(); }          // stay while the card still has something to answer
+function tick(u, c) { const k = cellOf(u, c), on = !S.ok[k]; change(() => { if (on) S.ok[k] = 1; else delete S.ok[k]; delete S.park[uid(u)]; if (on && removeOpen(u) && u.codes.length === 1) S.keep[rowOf(u)] = 1; }); cur.key = u.key; if (on) settle(u); else { render(); showEvidence(); } }
 function parkUnit() { const u = curUnit(); if (!u) return; const on = S.park[uid(u)]; change(() => { if (on) delete S.park[uid(u)]; else S.park[uid(u)] = 1; }); if (on) render(); else next(); }
-function reopen(u) { change(() => { if (u.new) delete S.add[uid(u)]; else { delete S.rm[rowOf(u)]; delete S.keep[rowOf(u)]; u.codes.forEach(c => { delete S.ok[cellOf(u, c)]; delete S.val[cellOf(u, c)]; }); } delete S.park[uid(u)]; }); render(); }
+function reopen(u) { change(() => { if (u.new) delete S.add[uid(u)]; else { delete S.rm[rowOf(u)]; delete S.keep[rowOf(u)]; } delete S.park[uid(u)]; }); render(); }
+function removeUnit(u) { change(() => { S.rm[rowOf(u)] = 1; delete S.keep[rowOf(u)]; delete S.park[uid(u)]; }); toast('It will be removed on export', 5000, true); next(); }
 function undoLast() { const h = undo.pop(); if (!h) return toast('Nothing to undo'); S = JSON.parse(h.s); save(); const same = h.at.pid === cur.pid; cur = {...h.at, edit: null}; if (same) { render(); showEvidence(); } else openPaper(cur.pid, cur.sec, cur.key); toast('Undone'); }
 
 /* ---------- moving about ---------- */
-function openUnit(key, scroll = true) { cur.key = key; cur.live = null; cur.ev = 0; cur.edit = null; cur.note = false; cur.done = false; const u = curUnit(); if (u) S.last = {pid: cur.pid, sec: cur.sec, key}; save(); render(scroll); showEvidence(); }
+function openUnit(key, scroll = true) { cur.key = key; cur.ev = 0; cur.edit = null; cur.note = false; cur.more = false; cur.done = false; const u = curUnit(); if (u) S.last = {pid: cur.pid, sec: cur.sec, key}; save(); render(scroll); showEvidence(); }
 const wants = u => cur.only ? state(u) === 'ask' : left(u);
 function next() {
   const us = unitsOf(cur.pid, cur.sec), i = us.findIndex(u => u.key === cur.key);
@@ -162,46 +154,38 @@ const nextPaper = () => { const i = PIDS.indexOf(cur.pid); return [...PIDS.slice
 /* ---------- drawing ---------- */
 function render(scroll = true) { if (cur.pid == null) { drawTop(); return drawHome(); } drawTop(); drawHead(); drawList(scroll); drawBar(); }
 function drawTop() {
-  const all = Object.values(BYKEY), n = stats(all), i = PIDS.indexOf(cur.pid);
-  $('#top').innerHTML = (cur.pid == null ? '<h1>Extraction check</h1>' : `<button data-do="home">All papers</button>
-      <div class="paper-nav"><button data-do="prevp" title="Previous paper" ${i ? '' : 'disabled'}>‹</button><b>${cur.pid}. ${esc(P[cur.pid].ref)}</b><button data-do="nextp" title="Next paper" ${i < PIDS.length - 1 ? '' : 'disabled'}>›</button></div>`) +
-    `<span class="grow"></span><span class="soft small num" title="Fields, variables and points you have finished, over all papers">${n.done} of ${n.total} done</span>
-     <button data-do="export">Export Excel</button>
+  const i = PIDS.indexOf(cur.pid), n = cur.pid != null && stats(D.units[cur.pid]);
+  $('#top').innerHTML = (cur.pid == null ? `<h1>Extraction check</h1><span class="grow"></span><span class="soft small">${PIDS.filter(p => !D.units[p].some(left)).length} of ${PIDS.length} papers done</span>`
+    : `<button data-do="home">All papers</button><div class="paper-nav"><button data-do="prevp" title="Previous paper" aria-label="Previous paper" ${i ? '' : 'disabled'}>‹</button><b>${cur.pid}. ${esc(P[cur.pid].ref)}</b><button data-do="nextp" title="Next paper" aria-label="Next paper" ${i < PIDS.length - 1 ? '' : 'disabled'}>›</button></div>
+      <div class="meter" title="${n.done} of ${n.total} done in this paper"><i style="width:${100 * n.done / n.total}%"></i></div><span class="grow"></span>`) +
+    `<button data-do="export">Export Excel</button>
      <div class="menu"><button data-do="menu" aria-expanded="false">Menu</button><div hidden>
+       <button data-do="only">${cur.only ? '✓ ' : ''}Show only items with a suggestion</button>
        <button data-do="pdfs">Add PDFs…</button><button data-do="backup">Save a backup of my progress</button><button data-do="restore">Restore a backup…</button>
-       <button data-do="wb">Export into a different workbook…</button><button data-do="help">How it works and keyboard shortcuts</button></div></div>`;
+       <button data-do="wb">Export into a different workbook…</button><button data-do="help">Help and shortcuts</button></div></div>`;
 }
 function drawHome() {
-  const have = PDF.have.size, all = Object.values(BYKEY), n = stats(all), last = S.last && P[S.last.pid] && D.units[S.last.pid].some(left) ? S.last : null;
+  const have = PDF.have.size, n = stats(Object.values(BYKEY)), last = S.last && P[S.last.pid] && D.units[S.last.pid].some(left) ? S.last : null;
   const first = last ? last.pid : PIDS.find(p => D.units[p].some(left));
   let h = '<div class="wrap">';
   if (have < PIDS.length) h += `<div class="start need"><div class="grow"><h2>${have ? `${PIDS.length - have} papers have no PDF yet` : 'First, add your PDFs'}</h2>
       <div>${have ? 'Missing: ' + PIDS.filter(p => !PDF.have.has(p)).join(', ') + '. ' : ''}Choose the folder with the papers, or drop the files on this page. They stay on this computer.</div></div>
       <button class="${have ? '' : 'primary'}" data-do="folder">Choose folder…</button><button data-do="files">Choose files…</button></div>`;
-  h += first ? `<div class="start"><div class="grow"><h2>${last ? 'Pick up where you stopped' : 'Start here'}</h2><div>${first}. ${esc(P[first].ref)}${last ? ', ' + last.sec : ''}</div></div>
-      <button class="${have ? 'primary' : ''}" data-do="continue" data-pid="${first}">${last ? 'Continue' : 'Open paper ' + first}</button></div>`
-    : `<div class="start"><div class="grow"><h2>Every paper is checked</h2><div>${n.unsure ? plural(n.unsure, 'item') + ' still marked unsure.' : 'Export the workbook to finish.'}</div></div><button class="primary" data-do="export">Export Excel</button></div>`;
-  h += `<table class="papers"><thead><tr><th>Paper</th><th>Progress</th><th class="r">To decide</th><th class="r hide">To confirm</th><th class="r hide">Unsure</th></tr></thead><tbody>`;
+  h += first ? `<div class="start"><div class="grow"><h2>${first}. ${esc(P[first].ref)}</h2><div class="soft">${esc(P[first].title)}</div></div>
+      <button class="${have ? 'primary' : ''}" data-do="continue" data-pid="${first}">${last ? 'Continue' : 'Start'}</button></div>`
+    : `<div class="start"><div class="grow"><h2>Every paper is checked</h2><div>${n.unsure ? plural(n.unsure, 'item') + ' still marked not sure.' : 'Export the workbook to finish.'}</div></div><button class="primary" data-do="export">Export Excel</button></div>`;
+  h += '<table class="papers"><tbody>';
   for (const pid of PIDS) {
     const s = stats(D.units[pid]), fin = !s.ask && !s.check;
-    h += `<tr data-open="${pid}" tabindex="0"><td><b>${pid}. ${esc(P[pid].ref)}</b>${PDF.have.has(pid) ? '' : ' <span class="small soft">(no PDF)</span>'}<div class="t">${esc(P[pid].title)}</div></td>
-      <td><div class="meter"><i style="width:${100 * s.done / s.total}%"></i></div><span class="small soft num">${s.done} of ${s.total}</span></td>
-      <td class="r">${fin ? '<span class="tagd">✓ Checked</span>' : s.ask ? `<span class="tagq num">${s.ask}</span>` : '<span class="soft">0</span>'}</td>
-      <td class="r num hide">${fin ? '' : s.check}</td><td class="r num hide">${s.unsure || ''}</td></tr>`;
+    h += `<tr data-open="${pid}" tabindex="0"><td><b>${pid}. ${esc(P[pid].ref)}</b>${PDF.have.has(pid) ? '' : ' <span class="small soft">(no PDF)</span>'}</td>
+      <td class="r"><div class="meter"><i style="width:${100 * s.done / s.total}%"></i></div></td>
+      <td class="r w">${fin ? '<span class="tagd">✓ Done</span>' : `<span class="soft small num">${s.ask + s.check} left</span>`}${s.unsure ? ` <span class="small soft num">· ${s.unsure} not sure</span>` : ''}</td></tr>`;
   }
   $('#home').innerHTML = h + '</tbody></table></div>';
 }
 function drawHead() {
-  $('#phead').innerHTML = `<div class="title"><span>${esc(P[cur.pid].title)}</span><label class="only" title="Hide everything the checks agree with"><input type="checkbox" id="only" ${cur.only ? 'checked' : ''}> Only decisions</label></div><div class="tabs">` + secsOf(cur.pid).map(s => {
-    const n = stats(unitsOf(cur.pid, s)); return `<button data-sec="${s}" class="${s === cur.sec && !cur.done ? 'on' : ''}">${s} ${n.done === n.total ? '<span class="ok">✓</span>' : `<span class="n num">${n.done}/${n.total}</span>${n.ask ? `<span class="q" title="${n.ask} to decide"></span>` : ''}`}</button>`; }).join('') + '</div>';
-}
-const shown = v => v === '' || v == null ? '<span class="empty">empty</span>' : esc(v);
-const DOTS = {done: '✓', gone: '×', skip: '–', unsure: '?', ask: '!', check: ''};
-function rowHtml(u) {
-  const s = state(u), cls = {done: 'done', skip: 'done', gone: 'gone', ask: 'ask', unsure: 'unsure', check: ''}[s];
-  const nv = u.new ? newVals(u) : null, v = u.sec === 'Overview' ? shown(finalVal(u, u.codes[0])) : u.sec === 'Indicators' ? ['I3', 'I4', 'I7'].map(c => esc(nv ? nv[c] : finalVal(u, c))).filter(Boolean).join(' · ') : esc(nv ? nv.L5 : finalVal(u, 'L5'));
-  const st = {ask: u.new ? '<span class="tagq">Add?</span>' : '<span class="tagq">Decide</span>', unsure: '<span class="soft">Unsure</span>', gone: '<span class="soft">Remove</span>', skip: '<span class="soft">Not added</span>', done: u.new ? '<span class="soft">Added</span>' : u.codes.some(c => cellOf(u, c) in S.val) ? '<span class="soft">Changed</span>' : ''}[s] || '';
-  return `<button class="row ${cls} ${u.sec === 'Limitations' ? 'wide' : ''}" data-key="${esc(u.key)}"><span class="dot">${DOTS[s]}</span>${u.sec === 'Limitations' ? '' : `<span class="lab">${esc(label(u))}</span>`}<span class="val">${v}</span><span class="st">${st}</span></button>`;
+  $('#phead').innerHTML = '<div class="tabs">' + secsOf(cur.pid).map(s => {
+    const n = stats(unitsOf(cur.pid, s)), l = n.ask + n.check; return `<button data-sec="${s}" class="${s === cur.sec && !cur.done ? 'on' : ''}">${s} ${l ? `<span class="n num">${l} left</span>` : '<span class="ok">✓</span>'}</button>`; }).join('') + '</div>';
 }
 /* words that differ from the sheet's value, marked */
 function diff(a, b) {
@@ -215,126 +199,90 @@ function diff(a, b) {
   while (i < x.length || j < y.length) if (i < x.length && j < y.length && x[i] === y[j]) { put(y[j], ''); i++; j++; } else if (j < y.length && (i >= x.length || t[i][j + 1] >= t[i + 1][j])) put(y[j++], 'ins'); else put(x[i++], 'del');
   return out.map(o => o.k ? `<${o.k}>${esc(o.w.join(' '))}</${o.k}>` : esc(o.w.join(' '))).join(' ');
 }
-const who = by => by.length === 2 ? 'Both checks' : by.length ? 'Check ' + by[0] : '';
-function optsHtml(u, c, live) {
-  const os = options(u, c), done = cellDone(u, c), fv = finalVal(u, c);
-  const known = os.some(o => o.v === fv);
-  return `<div class="opts">` + os.map((o, i) => `<button class="opt ${done && o.v === fv ? 'on' : ''} ${live ? '' : 'idle'}" data-pick="${i}" data-c="${c}">${live ? `<kbd>${i + 1}</kbd>` : `<span>${done && o.v === fv ? '✓' : '&nbsp;'}</span>`}
-      <span class="v">${o.sheet || !o.v ? shown(o.v) : diff(os[0].v, o.v)}</span><span class="w">${o.sheet ? 'In your sheet now' + (o.by.length ? `. ${who(o.by)} ${o.by.length === 2 ? 'agree' : 'agrees'}` : '') : who(o.by) + (o.by.length === 2 ? ' suggest this' : ' suggests this') + (o.maybe ? ', but not certain' : '')}</span></button>`).join('') +
-    `<button class="opt other ${done && !known ? 'on' : ''}" data-edit="${c}">${live ? '<kbd>E</kbd>' : '<span></span>'}<span class="v">${done && !known ? shown(fv) : 'Something else…'}</span></button></div>`;
+const who = by => by.length === 2 ? 'both checks' : 'one check';
+const NEWOPT = '\u0001', YN = {TRUE: 'Yes', FALSE: 'No', Yes: 'Yes', No: 'No', Partly: 'Partly'}, say = v => YN[v] || v;
+/* every value is a form control you can change where it stands */
+function control(c, v, name) {
+  const opt = D.options[c], multi = D.multi[c], list = opt || multi, al = `aria-label="${esc(name)}"`;
+  if (cur.edit === c && multi) { const on = v.split(';').map(x => x.trim()).filter(Boolean); return `<div class="edit" data-ed="${c}"><div class="chips">${multi.map(o => `<button data-tog="${esc(o)}" class="${on.includes(o) ? 'on' : ''}" aria-pressed="${on.includes(o)}">${esc(o)}</button>`).join('')}</div>
+    <input type="text" value="${esc(on.filter(x => !multi.includes(x)).join('; '))}" placeholder="Anything else"><div class="go"><button class="primary" data-do="edsave">Done</button><button data-do="edcancel">Cancel</button></div></div>`; }
+  if (opt && opt.every(o => YN[o]) && (opt.includes(v) || !v)) return `<div class="seg" role="group" ${al}>${opt.map(o => `<button data-set="${o}" class="${o === v ? 'on' : ''}" aria-pressed="${o === v}">${YN[o]}</button>`).join('')}</div>`;
+  if (multi && v.includes(';')) return `<button class="txt" data-more="1" title="Click to change">${esc(v)}</button>`;
+  if (list && cur.edit !== c) return `<select ${al}>${(list.includes(v) ? list : [v, ...list]).map(o => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${esc(o || '(empty)')}</option>`).join('')}<option value="${NEWOPT}">${multi ? 'More than one, or other…' : 'Other…'}</option></select>`;
+  return `<textarea rows="1" ${al} placeholder="(empty)" spellcheck="false">${esc(v)}</textarea>`;
 }
-function editor(c, v) {
-  const opt = D.options[c], multi = D.multi[c];
-  if (opt) return `<div class="edit" data-ed="${c}"><div class="chips">${opt.map(o => `<button data-set="${esc(o)}" class="${o === v ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>
-    <input type="text" value="${opt.includes(v) ? '' : esc(v)}" placeholder="Or type another value"><div class="go"><button class="primary" data-do="edsave">Save</button><button data-do="edcancel">Cancel</button></div></div>`;
-  if (multi) { const on = String(v).split(';').map(x => x.trim()).filter(Boolean); return `<div class="edit" data-ed="${c}"><div class="chips">${multi.map(o => `<button data-tog="${esc(o)}" class="${on.includes(o) ? 'on' : ''}" aria-pressed="${on.includes(o)}">${esc(o)}</button>`).join('')}</div>
-    <input type="text" value="${esc(on.filter(x => !multi.includes(x)).join('; '))}" placeholder="Anything not listed"><div class="go"><button class="primary" data-do="edsave">Save</button><button data-do="edcancel">Cancel</button><span class="small soft">Choose all that apply</span></div></div>`; }
-  const long = c === 'I6' || c === 'L5' || String(v).length > 60;
-  return `<div class="edit" data-ed="${c}">${long ? `<textarea>${esc(v)}</textarea>` : `<input type="text" value="${esc(v)}">`}<div class="go"><button class="primary" data-do="edsave">Save</button><button data-do="edcancel">Cancel</button><span class="small soft">Enter saves</span></div></div>`;
+const whyOf = (u, c) => { const w = u.why.filter(x => x.c === c); return w.length ? w : u.why.filter(x => !x.c || u.codes.length === 1); };
+const whyHtml = w => `<div class="why">${w.map(x => `<p>${esc(x.t)}</p>`).join('')}</div>`;
+function hints(u, c) {      // what the checks propose for this field, under its value
+  if (u.new || cellDone(u, c) || S.rm[rowOf(u)]) return '';
+  const ps = u.props[c] || [], ask = cellAsks(u, c), v = finalVal(u, c), w = whyOf(u, c);
+  if (!ask && !ps.length) return '';
+  if (!ask && !cur.more) return '<button class="link alt" data-do="more">Another option</button>';
+  if (!ps.length) return `<div class="sug"><b>Look at this one closely.</b>${whyHtml(w)}</div>`;
+  const first = openAsks(u).find(x => u.props[x]) === c && !removeOpen(u);
+  return `<div class="sug ${ask ? '' : 'mild'}">${ps.map((p, i) => `<div class="s1"><span><span class="soft">${ask ? 'Suggested' : 'Another option'}${p.by.length === 2 ? ' by both checks' : ''}${p.maybe ? ', not certain' : ''}:</span> ${p.v ? diff(say(v), say(p.v)) : '<i>leave empty</i>'}</span><button data-use="${i}">Use</button></div>`).join('')}
+    ${w.length ? cur.why ? whyHtml(w) + '<button class="link alt" data-do="why">Hide reason</button>' : '<button class="link alt" data-do="why">Why?</button>' : ''}</div>`;
 }
-function evidence(u) {     // table row first for variables, then the quotes
-  const out = [];
-  if (u.sec === 'Indicators') out.push({row: true});
-  u.ev.forEach(e => out.push(e)); return out;
+function fieldHtml(u, c, m) {      // one line of the form: name, value, tick
+  const v = m ? m.v : u.new ? newVals(u)[c] || '' : finalVal(u, c), name = c === 'L3' ? 'Type' : c === 'L5' && u ? (u.new ? 'New' : String(u.no)) : NAMES[c] || label(u), gone = u && (S.rm[rowOf(u)] || u.new && state(u) === 'skip');
+  const done = u && !u.new && cellDone(u, c), single = u && u.codes.length === 1, here = single && u.key === cur.key, unsure = single && S.park[uid(u)], was = u && !u.new && cellOf(u, c) in S.val;
+  return `<div class="f ${here ? 'cur' : ''} ${done ? 'done' : ''} ${gone ? 'gone' : ''} ${u && !u.new && !done && cellAsks(u, c) ? 'amber' : ''}" data-f="${c}" ${m ? `data-m="${m.j}"` : `data-u="${esc(u.key)}"`}>
+    ${D.rules[c] && u ? `<button class="k" data-rule="${c}" title="Show the codebook rule">${esc(name)}</button>` : `<span class="k">${esc(name)}</span>`}
+    <div class="c">${control(c, v, name)}${was ? `<button class="link alt" data-back="1" title="It was: ${esc(sheetVal(u, c) || 'empty')}">Changed. Put back</button>` : ''}
+      ${single && u.new ? `<div class="sug"><b>${state(u) === 'done' ? 'Will be added' : state(u) === 'skip' ? 'Left out' : 'Found in the paper, not in your sheet'}</b></div>` : ''}${single && u.remove && removeOpen(u) ? `<div class="sug"><b>Suggested: remove this point</b>${whyHtml(whyOf(u, c))}</div>` : ''}${single && S.rm[rowOf(u)] && !u.new ? '<div class="sug mild">Will be removed</div>' : ''}
+      ${u && !(single && removeOpen(u)) ? hints(u, c) : ''}${cur.rule === c && (!single || here) && u ? `<div class="rule">${esc(D.rules[c])}</div>` : ''}${single && S.note[uid(u)] ? `<div class="small soft">Note: ${esc(S.note[uid(u)])}</div>` : ''}</div>
+    ${m || u.new || gone ? '<span></span>' : `<button class="tick ${done ? 'on' : unsure ? 'uns' : ''}" data-tick="1" title="${done ? 'Checked. Click to undo' : 'This is right'}" aria-label="${esc(name)}: ${done ? 'checked' : 'mark as right'}">${unsure && !done ? '?' : '✓'}</button>`}</div>`;
 }
-function evHtml(u) {
-  const es = evidence(u); if (!es.length) return '<p class="soft small">No quote was recorded for this. Look it up in the paper with the Find box.</p>';
-  return `<div class="ev">` + es.map((e, i) => {
-    const l = PDF.locate(u, e), pg = l && l.page ? 'p. ' + PDF.label(l.page) : '';
-    if (e.row && l && l.none) return i === 0 && es.length > 1 ? '' : `<div class="small soft">Not in a table row${l.note ? ': ' + esc(l.note) : ''}.</div>`;
-    if (e.row && !l) return PDF.ready ? '' : '';
-    const t = e.row ? `<b>Row in ${esc(l.label)}</b>` : e.q ? `“${esc(e.q)}”` : `Stated at ${esc(e.loc)}`;
-    return `<button data-ev="${i}" class="${i === cur.ev ? 'on' : ''}"><span class="q">${t}</span><span class="p ${l && l.boxes ? '' : 'no'}">${l && l.boxes ? pg : pg ? pg + ', look here' : esc(e.loc || '')}</span></button>`;
-  }).join('') + '</div>';
-}
-function whyHtml(u) { return u.why.length ? `<div class="why">${u.why.map(w => `<p><b>Check ${w.by}:</b> ${esc(w.t)}</p>`).join('')}</div>` : ''; }
-function support(u, c) { const by = u.sheetBy[c] || []; return by.length === 2 ? '<p class="say good">Both checks agree with this.</p>' : by.length ? `<p class="say">${who(by)} agrees with this.</p>` : '<p class="say">Neither check covered this one.</p>'; }
-function cardHtml(u) {
-  const s = state(u), q = asking(u), fin = FIN.has(s), one = u.codes.length === 1, c0 = u.codes[0];
-  const rule = u.sec === 'Overview' ? [c0] : u.sec === 'Indicators' ? [q && q.c || (cur.edit && cur.edit !== 'new' ? cur.edit : 'I3')] : ['L5'];
-  let h = `<article class="card" data-key="${esc(u.key)}"><div class="chead"><h2>${esc(label(u))}</h2><span class="grow"></span>${D.rules[rule[0]] ? `<button class="link small" data-do="rule">${cur.rule ? 'Hide rule' : 'Codebook rule'}</button>` : ''}</div>`;
-  if (cur.rule && D.rules[rule[0]]) h += `<div class="rule"><b>${esc(rule[0])} ${esc(NAMES[rule[0]] || '')}</b>\n${esc(D.rules[rule[0]])}</div>`;
-  if (u.new) {
-    const nv = newVals(u);
-    h += `<p class="say q">${who(u.by)} found this ${u.sec === 'Indicators' ? 'variable' : u.type.toLowerCase() + ' point'} in the paper. It is not in your sheet.${u.maybe ? ' The check was not certain it belongs.' : ''}</p>`;
-    h += u.codes.map(c => `<div class="f"><span class="k">${NAMES[c]}</span>${cur.edit === c ? editor(c, nv[c] || '') : `<span class="v" data-edit="${c}" title="Click to change">${shown(nv[c])}${u.alt && u.alt[c] ? `<div class="was">Check 2 worded it: ${esc(u.alt[c])}</div>` : ''}</span>`}</div>`).join('');
-    h += `<div class="opts" style="margin-top:10px"><button class="opt ${s === 'done' ? 'on' : ''}" data-pick="0" data-c=""><kbd>1</kbd><span class="v">Add it to the sheet</span></button><button class="opt ${s === 'skip' ? 'on' : ''}" data-pick="1" data-c=""><kbd>2</kbd><span class="v">Don't add it</span></button></div>`;
-  } else if (one) {
-    const v = finalVal(u, c0), k = cellOf(u, c0), ask = cellAsks(u, c0);
-    if (u.remove && u.sec === 'Limitations' && (removeOpen(u) || s === 'gone' || S.keep[rowOf(u)])) {
-      h += `<p class="say q">${who(u.remove)} ${u.remove.length === 2 ? 'say' : 'says'} this point should be removed.</p><div class="big long">${shown(v)}</div>
-        <div class="opts"><button class="opt ${S.keep[rowOf(u)] ? 'on' : ''}" data-rm="0"><kbd>1</kbd><span class="v">Keep this point</span></button><button class="opt ${s === 'gone' ? 'on' : ''}" data-rm="1"><kbd>2</kbd><span class="v">Remove it</span></button></div>`;
-    }
-    if (!removeOpen(u) && s !== 'gone' && (ask || !u.remove)) {
-      if (cur.edit === c0) h += editor(c0, v);
-      else if (ask) { const ps = u.props[c0] || []; h += `<p class="say q">${!ps.length ? 'The checks could not settle this. Which is right?' : ps.length === 1 && ps[0].by.length === 2 ? 'Both checks suggest a change.' : 'The checks do not agree. Which is right?'}</p>` + optsHtml(u, c0, !fin); }
-      else h += `<div class="big ${v.length > 70 ? 'long' : ''}">${k in S.val ? `<div class="was"><del>${shown(sheetVal(u, c0))}</del></div>` : ''}${shown(v)}</div>${support(u, c0)}`;
-    }
-  } else {
-    const n = openAsks(u).length;
-    if (u.remove) h += `<p class="say q">${who(u.remove)} ${u.remove.length === 2 ? 'say' : 'says'} this row should be removed.</p><div class="opts"><button class="opt ${S.keep[rowOf(u)] ? 'on' : ''}" data-rm="0"><kbd>1</kbd><span class="v">Keep this row</span></button><button class="opt ${s === 'gone' ? 'on' : ''}" data-rm="1"><kbd>2</kbd><span class="v">Remove it</span></button></div>`;
-    else h += n ? `<p class="say q">${plural(n, 'field')} to decide</p>` : fin ? '' : u.codes.some(c => cellAsks(u, c)) ? '<p class="say">Decisions made. Check the other fields, then press Enter.</p>' : support(u, u.codes.reduce((a, c) => (u.sheetBy[c] || []).length < (u.sheetBy[a] || []).length ? c : a));
-    h += u.codes.map(c => {
-      const v = finalVal(u, c), k = cellOf(u, c), done = cellDone(u, c), live = q && q.kind === 'cell' && q.c === c;
-      if (cur.edit === c) return `<div class="f ${live ? 'live' : ''}"><span class="k">${NAMES[c]}</span>${editor(c, v)}</div>`;
-      if (live) return `<div class="f live"><span class="k">${NAMES[c]}</span>${optsHtml(u, c, true)}</div>`;
-      if (cellAsks(u, c) && !done) return `<div class="f"><span class="k">${NAMES[c]}</span><span class="v" data-live="${c}" title="Click to decide this one">${shown(v)}${(u.props[c] || []).map(p => `<div class="was">${who(p.by)}: ${esc(p.v.length > 90 ? p.v.slice(0, 88) + '…' : p.v || 'empty')}</div>`).join('')}</span><span class="dot q">!</span></div>`;
-      return `<div class="f"><span class="k">${NAMES[c]}</span><span class="v" data-edit="${c}" title="Click to change">${shown(v)}${k in S.val ? `<div class="was">was <del>${shown(sheetVal(u, c))}</del></div>` : ''}</span>
-        <button class="tick ${done ? 'on' : ''}" data-tick="${c}" title="${done ? 'Checked. Click to undo' : 'This one is right'}" aria-label="${NAMES[c]}: ${done ? 'checked' : 'mark as right'}">✓</button></div>`;
-    }).join('');
-  }
-  h += evHtml(u) + (q || u.why.length && (fin || s === 'unsure') ? whyHtml(u) : u.why.length ? `<details class="small" style="margin-top:9px"><summary class="soft">What the checks noted</summary>${whyHtml(u)}</details>` : '');
-  if (cur.note || S.note[uid(u)]) h += `<div class="note"><textarea id="note" rows="2" placeholder="Note to yourself (listed when you export)">${esc(S.note[uid(u)] || '')}</textarea></div>`;
-  h += `<div class="extra">${cur.note || S.note[uid(u)] ? '' : '<button class="link" data-do="note">Add a note</button>'}${fin ? '<button class="link" data-do="reopen">Undo my answer</button>' : ''}${!u.new && u.sec !== 'Overview' && s !== 'gone' && !u.remove ? `<button class="link danger" data-rm="1">Remove this ${u.sec === 'Indicators' ? 'variable' : 'point'}</button>` : ''}</div>`;
-  return h + '</article>';
+function variableHtml(u, us) {
+  const i = us.indexOf(u), s = state(u), msg = u.new ? {done: 'Will be added to your sheet', skip: 'Left out'}[s] || 'Found in the paper, not in your sheet' : s === 'gone' ? 'Will be removed' : removeOpen(u) ? 'Suggested: remove this row' : s === 'unsure' ? 'Marked not sure' : '';
+  return `<div class="vnav"><button data-step="-1" aria-label="Previous variable" ${i ? '' : 'disabled'}>‹</button><span>Variable ${i + 1} of ${us.length}</span><button data-step="1" aria-label="Next variable" ${i < us.length - 1 ? '' : 'disabled'}>›</button></div>
+    <div class="form ${s === 'gone' || s === 'skip' ? 'gone' : ''}">${msg ? `<div class="banner">${msg}${(u.new || u.remove) && u.why.length && !FIN.has(s) ? cur.why ? whyHtml(u.why) : ' <button class="link alt" data-do="why">Why?</button>' : ''}</div>` : ''}${u.codes.map(c => fieldHtml(u, c)).join('')}${S.note[uid(u)] ? `<div class="small soft" style="padding:8px 14px">Note: ${esc(S.note[uid(u)])}</div>` : ''}</div>
+    <div class="pills">${us.map(x => { const t = state(x); return `<button data-key="${esc(x.key)}" class="${FIN.has(t) ? 'done' : t} ${x === u ? 'on' : ''}" title="${{ask: 'Has a suggestion', unsure: 'Not sure', check: 'To check'}[t] || 'Checked'}">${FIN.has(t) ? '✓ ' : t === 'unsure' ? '? ' : ''}${esc(label(x).length > 34 ? label(x).slice(0, 32) + '…' : label(x))}</button>`; }).join('')}</div>`;
 }
 function manualHtml() {
   const k = cur.pid + '|' + cur.sec, l = S.manual[k] || [], codes = cur.sec === 'Indicators' ? VAR : ['L3', 'L5'];
   if (cur.sec === 'Overview' || cur.only) return '';
-  return l.map((m, j) => `<article class="card" style="box-shadow:none;border-color:var(--line)"><div class="chead"><h2>Added by you</h2><span class="grow"></span><button class="link small" data-mdel="${j}">Delete</button></div>` +
-    codes.map(c => `<div class="f"><span class="k">${c === 'L3' ? 'Type' : NAMES[c]}</span>${cur.edit === `m${j}${c}` ? editor(c, m[c] || '').replace('data-ed="', `data-m="${j}" data-ed="`) : `<span class="v" data-medit="${j}" data-c="${c}">${shown(m[c])}</span>`}</div>`).join('') + '</article>').join('') +
-    `<div class="add"><button data-do="addrow">+ Add ${cur.sec === 'Indicators' ? 'a variable' : 'a point'} the extraction missed</button></div>`;
+  return l.map((m, j) => `<div class="ghead"><h3>Added by you</h3><button class="link small" data-mdel="${j}">Delete</button></div><div class="form">${codes.map(c => fieldHtml(null, c, {j, v: m[c] || ''})).join('')}</div>`).join('') +
+    `<div class="add"><button data-do="addrow">+ Add ${cur.sec === 'Indicators' ? 'a variable' : 'a point'} that was missed</button></div>`;
+}
+function group(title, us) {
+  if (!us.length) return ''; const open = us.filter(u => state(u) === 'check');
+  return `<div class="ghead"><h3>${title}</h3>${open.length > 1 ? `<button class="small" data-group="${esc(open.map(u => u.key).join('§'))}">${open.length === us.length ? 'All correct' : 'Rest correct'} ✓</button>` : ''}</div><div class="form ${us[0].sec === 'Limitations' ? 'wide' : ''}">${us.map(u => fieldHtml(u, u.codes[0])).join('')}</div>`;
 }
 function drawList(scroll) {
-  const box = $('#list'), keep = box.scrollTop;
+  const box = $('#list'), at = box.scrollTop, us = cards(); let h = '';
   if (cur.done) { box.innerHTML = finishHtml(); return; }
-  let h = '', type = null; const us = cards();
-  for (const u of us) {
-    if (u.sec === 'Limitations' && u.type !== type) { type = u.type; h += `<h3>${type === 'Limitation' ? 'Limitations' : 'Future research'}</h3>`; }
-    h += u.key === cur.key ? cardHtml(u) : rowHtml(u);
-  }
-  if (!us.length) h = `<div class="finish"><p>Nothing in ${cur.sec} needs a decision.</p><button data-do="showall">Show everything</button></div>`;
-  h += manualHtml();
-  const bulk = cur.only ? [] : unitsOf(cur.pid, cur.sec).filter(u => state(u) === 'check' && agreed(u));
-  if (bulk.length > 1) h += `<div class="bulk"><button data-do="bulk">Accept all ${bulk.length} that both checks agree on</button> <span class="soft">You can undo this.</span></div>`;
-  box.innerHTML = h; box.scrollTop = keep;
-  const card = box.querySelector(`.card[data-key]`);
-  if (card && scroll) { const top = card.offsetTop - box.offsetTop, vis = top >= box.scrollTop && top + Math.min(card.offsetHeight, box.clientHeight) <= box.scrollTop + box.clientHeight; if (!vis || scroll === 'force') box.scrollTop = Math.max(0, top - 74); }
-  const f = box.querySelector('.edit textarea, .edit input'); if (f && cur.edit) { f.focus(); if (f.value && !D.options[cur.edit] && !D.multi[cur.edit]) f.setSelectionRange(f.value.length, f.value.length); }
+  if (!us.length) h = `<div class="finish"><p>Nothing is suggested in ${cur.sec}.</p><button data-do="showall">Show everything</button></div>`;
+  else if (cur.sec === 'Indicators') h = curUnit() ? variableHtml(curUnit(), us) : '';
+  else if (cur.sec === 'Overview') h = GROUPS.map(([t, cs]) => group(t, us.filter(u => cs.includes(u.codes[0])))).join('');
+  else h = group('Limitations', us.filter(u => u.type === 'Limitation')) + group('Future research', us.filter(u => u.type !== 'Limitation'));
+  box.innerHTML = h + manualHtml(); grow(); box.scrollTop = cur.sec === 'Indicators' && scroll ? 0 : at;
+  const c = box.querySelector('.f.cur'); if (c && scroll) { const t = c.offsetTop - box.offsetTop, b = t + c.offsetHeight; if (t < box.scrollTop + 40 || b > box.scrollTop + box.clientHeight - 90) box.scrollTop = Math.max(0, t - box.clientHeight / 3); }
 }
+function grow(el) { (el ? [el] : $$('#list textarea')).forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }); }
 function drawBar() {
-  const u = curUnit(), b = $('#bar'); if (cur.done || !u) { const nx = nextPaper(); b.innerHTML = (nx ? `<button class="main primary" data-do="nextleft">Next paper: ${nx} <kbd>Enter</kbd></button>` : '<button class="main primary" data-do="export">Export Excel</button>') + `<button data-do="undo">Undo <kbd>Z</kbd></button>`; return; }
-  const q = asking(u), s = state(u), n = q ? q.kind === 'cell' ? options(u, q.c).length : 2 : 0;
-  b.innerHTML = (cur.edit ? '<div class="main wait">Editing: Save or Cancel</div>' : q && s !== 'unsure' ? `<div class="main wait">Choose ${Array.from({length: n}, (_, i) => i + 1).join(n === 2 ? ' or ' : ', ')}</div>`
-      : FIN.has(s) || s === 'unsure' ? '<button class="main primary" data-do="next">Next <kbd>Enter</kbd></button>'
-      : `<button class="main primary" data-do="ok">${u.codes.length > 1 ? u.codes.some(c => S.ok[cellOf(u, c)]) ? 'The rest is right' : 'All five are right' : 'Correct'} <kbd>Enter</kbd></button>`) +
-    (u.codes.length === 1 && !FIN.has(s) && !cur.edit ? '<button data-do="edit">Change <kbd>E</kbd></button>' : '') +
-    `<button data-do="park" class="${s === 'unsure' ? 'on' : ''}">${s === 'unsure' ? 'Not unsure' : 'Unsure'} <kbd>U</kbd></button><button data-do="undo" title="Undo the last answer">Undo <kbd>Z</kbd></button>`;
+  const u = curUnit(), b = $('#bar');
+  if (cur.done || !u) { const nx = nextPaper(); b.innerHTML = `<div class="two">${nx ? `<button class="main primary" data-do="nextleft">Next paper <kbd>Enter</kbd></button>` : '<button class="main primary" data-do="export">Export Excel</button>'}</div><div class="links"><button class="link" data-do="undo">Undo</button></div>`; return; }
+  const s = state(u), k = suggested(u), many = u.codes.length > 1, n = k === 'use' ? openAsks(u).filter(c => u.props[c]).length : 0;
+  const main = FIN.has(s) ? 'Next' : k === 'new' ? 'Leave out' : k === 'remove' ? 'Keep it' : k ? 'Keep mine' : many ? u.codes.some(c => cellDone(u, c)) ? 'Rest is correct' : 'All correct' : 'Correct';
+  b.innerHTML = `<div class="two">${k ? `<button class="main sugb" data-do="take">${k === 'new' ? 'Add it' : k === 'remove' ? 'Remove it' : n > 1 ? 'Use suggestions' : 'Use suggestion'} <kbd>S</kbd></button>` : ''}<button class="main primary" data-do="keep">${main} <kbd>Enter</kbd></button></div>
+    ${cur.note ? `<textarea id="note" rows="2" placeholder="Note to yourself">${esc(S.note[uid(u)] || '')}</textarea>` : ''}
+    <div class="links">${s === 'gone' || u.new && FIN.has(s) ? '<button class="link" data-do="reopen">Change my answer</button>' : `<button class="link" data-do="park">${s === 'unsure' ? 'No longer unsure' : 'Not sure'}</button>`}<button class="link" data-do="note">${S.note[uid(u)] ? 'Edit note' : 'Add note'}</button>${!u.new && u.sec !== 'Overview' && s !== 'gone' && k !== 'remove' ? `<button class="link" data-do="remove">Remove</button>` : ''}<span class="grow"></span><button class="link" data-do="undo">Undo</button></div>`;
 }
 function changesOf(pid) {
   const out = [];
   for (const u of D.units[pid]) {
     if (u.new) { if (state(u) === 'done') out.push([u, 'Added', Object.values(newVals(u)).filter(Boolean).slice(0, 2).join(': ')]); continue; }
     if (S.rm[rowOf(u)]) { out.push([u, 'Removed', u.sec === 'Indicators' ? '' : finalVal(u, 'L5')]); continue; }
-    for (const c of u.codes) if (cellOf(u, c) in S.val) out.push([u, u.codes.length > 1 ? NAMES[c] : 'Changed', `${sheetVal(u, c) || 'empty'} → ${finalVal(u, c) || 'empty'}`]);
+    for (const c of u.codes) if (cellOf(u, c) in S.val) out.push([u, u.codes.length > 1 ? NAMES[c] : 'Changed', `${say(sheetVal(u, c)) || 'empty'} → ${say(finalVal(u, c)) || 'empty'}`]);
   }
   return out;
 }
 function finishHtml() {
   const us = D.units[cur.pid], n = stats(us), ch = changesOf(cur.pid), un = us.filter(u => state(u) === 'unsure'), go = u => `data-goto="${esc(u.sec + '§' + u.key)}"`;
-  let h = `<div class="finish"><h2>${n.ask + n.check ? cur.only ? 'No more decisions in this paper' : 'Not finished yet' : `Paper ${cur.pid} is checked`}</h2>`;
-  if (n.ask + n.check) h += `<p>${plural(n.ask + n.check, 'item')} the checks agree with ${n.ask + n.check === 1 ? 'is' : 'are'} not confirmed yet.</p><p><button data-do="showall">Go through them</button></p>`;
-  if (un.length) h += `<b>Unsure (${un.length})</b><ul>${un.map(u => `<li><button class="link" ${go(u)}>${esc(label(u))}</button>${S.note[uid(u)] ? ': ' + esc(S.note[uid(u)]) : ''}</li>`).join('')}</ul>`;
+  let h = `<div class="finish"><h2>${n.ask + n.check ? cur.only ? 'No more suggestions in this paper' : 'Not finished yet' : `Paper ${cur.pid} is done`}</h2>`;
+  if (n.ask + n.check) h += `<p>${plural(n.ask + n.check, 'item')} still to look at.</p><p><button data-do="showall">Go through them</button></p>`;
+  if (un.length) h += `<b>Not sure (${un.length})</b><ul>${un.map(u => `<li><button class="link" ${go(u)}>${esc(label(u))}</button>${S.note[uid(u)] ? ': ' + esc(S.note[uid(u)]) : ''}</li>`).join('')}</ul>`;
   h += `<b>${ch.length ? 'What will change in your sheet (' + ch.length + ')' : 'Nothing changes in your sheet for this paper.'}</b>${ch.length ? `<ul>${ch.map(([u, a, t]) => `<li><button class="link" ${go(u)}>${esc(label(u))}</button> ${esc(a)}${t ? ': ' + esc(t.slice(0, 220)) : ''}</li>`).join('')}</ul>` : '<br><br>'}`;
   return h + '</div>';
 }
@@ -395,7 +343,7 @@ const PDF = {
       const tc = await Promise.all(ps.map(p => p.getTextContent())); if (seq !== this.seq) return;
       this.pages = ps.map((p, i) => Locate.page(i + 1, tc[i], p.getViewport({scale: 1}), this.lib.Util)); this.tc = tc;
       this.learn(pid); this.ready = true; for (const n of Object.keys(this.done)) this.text(+n);
-      if (cur.pid === pid) { drawList(false); this.bar(); }
+      if (cur.pid === pid) this.bar();
     } catch (e) { console.error(e); if (seq === this.seq) say(`<p><b>This PDF could not be opened</b></p><p class="small">${esc(e.message)}</p><button data-do="one">Choose another file…</button>`); }
   },
   /* printed page numbers: from the PDF's own labels, else from where the quotes with a page number were found */
@@ -446,49 +394,71 @@ const PDF = {
     const l = document.createElement('span'); l.className = 'pn'; l.textContent = 'p. ' + this.label(n); d.append(t, l);
     new this.lib.TextLayer({textContentSource: this.tc[n - 1], container: t, viewport: p.getViewport({scale: s})}).render().catch(() => {});
   },
-  mark(l) {
-    $$('.hl').forEach(h => h.remove()); if (!l || !l.page) return;
-    const d = $(`.pg[data-n="${l.page}"]`), pg = this.pages[l.page - 1], box = $('#pages'); if (!d) return; const s = d.clientWidth / pg.w;
-    (l.boxes || []).forEach(b => { const h = document.createElement('div'); h.className = 'hl' + (l.row ? ' row-hl' : ''); Object.assign(h.style, {left: b[0] * s + 'px', top: b[1] * s + 'px', width: (b[2] - b[0]) * s + 'px', height: (b[3] - b[1]) * s + 'px'}); d.append(h); });
-    const b = l.boxes && l.boxes[0], y = d.offsetTop - box.offsetTop + (b ? b[1] * s : 0); box.scrollTop = Math.max(0, y - (b ? box.clientHeight * 0.3 : 10));
-    if (b && d.clientWidth > box.clientWidth) box.scrollLeft = Math.max(0, b[0] * s - 60);
+  /* everything recorded for an item, found in the text: [{l, name, e}]; items without a page keep l null */
+  items(u) {
+    const out = []; let n = 0; if (!this.ready || this.pid !== u.pid) return out;
+    if (u.sec === 'Indicators') { const l = this.locate(u, {row: true}); if (l && l.boxes) out.push({l, name: l.label}); }
+    for (const e of u.ev) out.push({l: this.locate(u, e), e, name: 'Passage' + (u.ev.length > 1 ? ' ' + ++n : '')});
+    if (!out.some(x => x.l && x.l.boxes)) {        // nothing marked yet: look for the value itself
+      const v = u.sec === 'Overview' ? finalVal(u, u.codes[0]) : u.sec === 'Indicators' ? label(u) : '', c = this.cache[u.pid], k = 'value§' + v;
+      if (v.length > 3 && !YN[v]) { if (!(k in c)) c[k] = Locate.quote(this.pages, v.split(';')[0], 1); if (c[k] && !c[k].partial) out.unshift({l: c[k], name: 'Found in text'}); }
+    }
+    return out;
+  },
+  mark(ls, i = 0) {       // mark all of them, and bring number i into view
+    $$('.hl').forEach(h => h.remove()); const box = $('#pages');
+    ls.forEach((l, j) => {
+      const d = l && l.page && $(`.pg[data-n="${l.page}"]`); if (!d) return; const s = d.clientWidth / this.pages[l.page - 1].w;
+      (l.boxes || []).forEach(b => { const h = document.createElement('div'); h.className = 'hl' + (l.row ? ' row-hl' : ''); Object.assign(h.style, {left: b[0] * s + 'px', top: b[1] * s + 'px', width: (b[2] - b[0]) * s + 'px', height: (b[3] - b[1]) * s + 'px'}); d.append(h); });
+      if (j !== i) return;
+      const b = l.boxes && l.boxes[0], y = d.offsetTop - box.offsetTop + (b ? b[1] * s : 0); box.scrollTop = Math.max(0, y - (b ? box.clientHeight * 0.3 : 10));
+      if (b && d.clientWidth > box.clientWidth) box.scrollLeft = Math.max(0, b[0] * s - 60);
+    });
   },
   setZoom(z) { this.zoom = Math.min(3, Math.max(0.6, z)); if (this.src && this.ready) { this.layout(); showEvidence(); } this.bar(); },
   bar() {
-    const u = curUnit(), typing = document.activeElement && document.activeElement.id === 'find', es = u && this.ready ? evidence(u).map((e, i) => [e, i, this.locate(u, e)]).filter(([e, i, l]) => !(e.row && (!l || l.none))) : [];
-    let q = 0; const chips = es.map(([e, i, l]) => `<button data-ev="${i}" class="${i === cur.ev && !this.find ? 'on' : ''}">${e.row ? esc(l.label) + ' row' : 'Quote' + (es.filter(x => !x[0].row).length > 1 ? ' ' + ++q : '')}${l && l.page ? ', p. ' + esc(this.label(l.page)) : ', not found'}</button>`).join('');
-    const f = this.find; if (typing) { $('.chipsv').innerHTML = f ? `<span class="small num">${f.hits.length ? `${f.i + 1} of ${f.hits.length}` : 'Not found'}</span>` : chips; return; }
-    $('#pbar').innerHTML = `<div class="chipsv">${f ? `<span class="small num">${f.hits.length ? `${f.i + 1} of ${f.hits.length}` : 'Not found'}</span>` : chips}</div><input id="find" type="search" placeholder="Find in paper" value="${esc(f ? f.t : '')}" aria-label="Find in paper"><button class="z" data-do="zout" aria-label="Smaller">−</button><button class="z" data-do="zin" aria-label="Larger">+</button>`;
+    const u = curUnit(), typing = document.activeElement && document.activeElement.id === 'find', f = this.find, q = $('#evq');
+    const all = u && !cur.done ? this.items(u) : [], es = all.filter(x => x.l && x.l.page), at = es[cur.ev];
+    const chips = f ? `<span class="small num">${f.hits.length ? `${f.i + 1} of ${f.hits.length}` : 'Not found'}</span>` : es.map((x, i) => `<button data-ev="${i}" class="${i === cur.ev ? 'on' : ''}">${esc(x.name)}, p. ${esc(this.label(x.l.page))}</button>`).join('');
+    // when a passage cannot be marked, say what to look for
+    const miss = !u || cur.done || f ? null : this.have.has(u.pid) && !this.ready ? null : at && at.l.boxes ? null : at ? at.e : u.ev[0] || {};
+    q.hidden = !miss; if (miss) q.innerHTML = miss.q ? `Look for: “${esc(miss.q)}” ${esc(miss.loc || '')}` : miss.loc ? `Look at ${esc(miss.loc)}` : 'No passage was recorded for this one.';
+    if (typing) { $('.chipsv').innerHTML = chips; return; }
+    $('#pbar').innerHTML = `<div class="chipsv">${chips}</div><input id="find" type="search" placeholder="Find in paper" value="${esc(f ? f.t : '')}" aria-label="Find in paper"><button class="z" data-do="zout" aria-label="Smaller">−</button><button class="z" data-do="zin" aria-label="Larger">+</button>`;
   },
   search(t, d = 0) {
     if (!t.trim()) { this.find = null; showEvidence(); return; }
     if (!this.find || this.find.t !== t) this.find = {t, hits: Locate.all(this.pages, t), i: 0}; else this.find.i = (this.find.i + d + this.find.hits.length) % (this.find.hits.length || 1);
-    this.mark(this.find.hits[this.find.i]); this.bar();
+    this.mark([this.find.hits[this.find.i]]); this.bar();
   },
 };
-function showEvidence() {       // put the chosen (or first findable) evidence on screen
-  const u = curUnit(); if (!u || PDF.pid !== u.pid) { PDF.bar(); return; } if (!PDF.ready) return;
-  PDF.find = null; const es = evidence(u); let l = es[cur.ev] && PDF.locate(u, es[cur.ev]);
-  if (!l || l.none) { const i = es.findIndex(e => { const x = PDF.locate(u, e); return x && x.page; }); if (i >= 0) { cur.ev = i; l = PDF.locate(u, es[i]); } }
-  $$('#list .ev button').forEach(b => b.classList.toggle('on', +b.dataset.ev === cur.ev)); PDF.mark(l && l.page ? l : null); PDF.bar();
+const evItems = () => { const u = curUnit(); return u && !cur.done ? PDF.items(u).filter(x => x.l && x.l.page) : []; };
+function showEvidence() {
+  if (!PDF.ready || PDF.pid !== cur.pid) return PDF.bar();
+  PDF.find = null; const es = evItems(); if (cur.ev >= es.length) cur.ev = 0;
+  if (!cur.ev) cur.ev = Math.max(0, es.findIndex(x => x.l.boxes)); PDF.mark(es.map(x => x.l), cur.ev); PDF.bar();
 }
-function cycleEvidence() { const u = curUnit(); if (!u) return; const es = evidence(u); for (let k = 1; k <= es.length; k++) { const i = (cur.ev + k) % es.length, l = PDF.locate(u, es[i]); if (l && l.page) { cur.ev = i; break; } } showEvidence(); }
+function cycleEvidence() { const n = evItems().length; if (n) { cur.ev = (cur.ev + 1) % n; PDF.find = null; PDF.mark(evItems().map(x => x.l), cur.ev); PDF.bar(); } }
 
 /* ---------- editing ---------- */
-function openEdit(c) { cur.edit = c; render(); }
-function edValue(box) {
-  const c = box.dataset.ed, t = box.querySelector('textarea, input[type=text]').value.trim();
-  if (D.multi[c]) { const on = [...box.querySelectorAll('[data-tog].on')].map(b => b.dataset.tog); return [...on, ...t.split(';').map(x => x.trim()).filter(Boolean)].join('; '); }
-  if (D.options[c]) { const on = box.querySelector('[data-set].on'); return t || (on ? on.dataset.set : ''); }
-  return t.replace(/\s*\n\s*/g, ' ');
+const boxOf = el => el.closest('.f'), unitOf = b => b.dataset.u && BYKEY[cur.pid + '/' + b.dataset.u];
+/* write a value; returns false when nothing changed */
+function commit(b, v) {
+  const c = b.dataset.f, u = unitOf(b);
+  if (!u) { const m = S.manual[cur.pid + '|' + cur.sec][+b.dataset.m]; if (m[c] === v) return false; change(() => S.manual[cur.pid + '|' + cur.sec][+b.dataset.m][c] = v); return true; }
+  if (u.new) { if ((newVals(u)[c] || '') === v) return false; change(() => { const a = S.add[uid(u)] = S.add[uid(u)] || {}; a.vals = {...(a.vals || {}), [c]: v}; }); return true; }
+  if (finalVal(u, c) === v) return false; change(() => { setCell(u, c, v); if (removeOpen(u)) S.keep[rowOf(u)] = 1; }); return true;
 }
-function saveEdit(v) {
-  const box = $('#list .edit'); if (!box) return; const c = box.dataset.ed; if (v === undefined) v = edValue(box);
-  const u = curUnit();
-  if (box.dataset.m !== undefined) { change(() => S.manual[cur.pid + '|' + cur.sec][+box.dataset.m][c] = v); cur.edit = null; return render(false); }
-  if (u.new) { change(() => { const a = S.add[uid(u)] = S.add[uid(u)] || {}; a.vals = {...(a.vals || {}), [c]: v}; }); cur.edit = null; return render(); }
-  change(() => setCell(u, c, v)); cur.edit = null; settle(u);
+function choose(b, v) {      // a value picked from a list or button: that field is done
+  const u = unitOf(b), c = b.dataset.f; cur.edit = null;
+  if (!commit(b, v) && u && !u.new && !cellDone(u, c)) change(() => setCell(u, c, v));
+  if (u) cur.key = u.key; if (!u || u.new) return render(false); if (u.codes.length === 1) next(); else settle(u);
 }
+const textOf = t => t.value.trim().replace(/\s*\n\s*/g, ' ');
+function edDone() { const e = $('#list .edit'); if (!e) return; const on = [...e.querySelectorAll('[data-tog].on')].map(x => x.dataset.tog); choose(boxOf(e), [...on, ...e.querySelector('input').value.split(';').map(x => x.trim()).filter(Boolean)].join('; ')); }
+function openEdit(b, c) { cur.edit = c; const u = unitOf(b); if (u) cur.key = u.key; const sel = u ? `.f[data-u="${CSS.escape(u.key)}"][data-f=${c}]` : `.f[data-m="${b.dataset.m}"][data-f=${c}]`; render(false); const t = $(`#list ${sel} input, #list ${sel} textarea`); if (t) { t.focus(); if (t.select) t.select(); } }
+/* moving into another line of the form by mouse or Tab, without redrawing what you are typing in */
+function moveTo(b) { const u = unitOf(b); if (!u || u.key === cur.key || u.codes.length > 1) return; cur.key = u.key; cur.ev = 0; cur.note = false; S.last = {pid: cur.pid, sec: cur.sec, key: u.key}; save(); $$('#list .f').forEach(x => x.classList.toggle('cur', x === b)); drawBar(); showEvidence(); }
 
 /* ---------- actions ---------- */
 const DO = {
@@ -498,49 +468,59 @@ const DO = {
   menu: b => { const m = b.nextElementSibling; m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); }, pdfs: () => modal(`<h2>Add PDFs</h2><p>Files are recognised by their name, DOI or title, and stay on this computer.</p><p><button class="primary" data-do="folder">Choose folder…</button> <button data-do="files">Choose files…</button></p>`),
   folder: () => { closeModal(); $('#fDir').click(); }, files: () => { closeModal(); $('#fPdf').click(); }, one: () => $('#fOne').click(), wb: () => $('#fWb').click(),
   backup: () => download(new Blob([JSON.stringify(S)], {type: 'application/json'}), `check_progress_${stamp().slice(0, 8)}.json`), restore: () => $('#fProg').click(), help, close: closeModal,
-  ok: confirm1, next, undo: undoLast, park: parkUnit, edit: () => openEdit(curUnit().codes[0]), edsave: () => saveEdit(), edcancel: () => { cur.edit = null; render(); },
-  rule: () => { cur.rule = !cur.rule; render(); }, note: () => { cur.note = true; render(); $('#note').focus(); }, reopen: () => reopen(curUnit()),
+  keep, take, next, undo: undoLast, park: parkUnit, remove: () => removeUnit(curUnit()), edsave: edDone, edcancel: () => { cur.edit = null; render(false); },
+  why: t => { const b = boxOf(t); if (b) moveTo(b); cur.why = !cur.why; render(false); }, more: t => { moveTo(boxOf(t)); cur.more = true; render(false); }, note: () => { cur.note = !cur.note; render(false); if (cur.note) $('#note').focus(); }, reopen: () => reopen(curUnit()),
+  only: () => { cur.only = !cur.only; toast(cur.only ? 'Showing only items with a suggestion' : 'Showing everything'); if (cur.pid == null) return render(); cur.done = false; const u = curUnit(); if (cur.only && !(u && state(u) === 'ask')) { cur.key = null; next(); } else if (!cur.key) DO.showall(); else render(); },
   showall: () => { cur.only = false; cur.done = false; const s = secsOf(cur.pid).find(x => unitsOf(cur.pid, x).some(left)) || cur.sec; cur.sec = s; openUnit((unitsOf(cur.pid, s).find(left) || unitsOf(cur.pid, s)[0]).key); },
-  bulk: () => { const us = unitsOf(cur.pid, cur.sec).filter(u => state(u) === 'check' && agreed(u)); change(() => us.forEach(u => u.codes.forEach(c => S.ok[cellOf(u, c)] = 1))); toast(`${us.length} accepted`, 6000, true); next(); },
-  addrow: () => { const k = cur.pid + '|' + cur.sec; change(() => (S.manual[k] = S.manual[k] || []).push(cur.sec === 'Indicators' ? {I5: '', I3: '', I4: '', I6: '', I7: ''} : {L3: 'Limitation', L5: ''})); cur.edit = `m${S.manual[k].length - 1}${cur.sec === 'Indicators' ? 'I5' : 'L5'}`; render(false); const e = $('#list .edit'); if (e) e.scrollIntoView({block: 'center'}); },
+  addrow: () => { const k = cur.pid + '|' + cur.sec; change(() => (S.manual[k] = S.manual[k] || []).push(cur.sec === 'Indicators' ? {I5: '', I3: '', I4: '', I6: '', I7: ''} : {L3: 'Limitation', L5: ''})); render(false); const e = $(`#list .f[data-m="${S.manual[k].length - 1}"] textarea`); if (e) { e.scrollIntoView({block: 'center'}); e.focus(); } },
   zin: () => PDF.setZoom(PDF.zoom * 1.2), zout: () => PDF.setZoom(PDF.zoom / 1.2),
 };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-do],[data-open],[data-sec],[data-pick],[data-rm],[data-tick],[data-edit],[data-live],[data-medit],[data-mdel],[data-ev],[data-set],[data-tog],[data-goto],button[data-key]');
+  const t = e.target.closest('[data-do],[data-open],[data-sec],[data-use],[data-tick],[data-back],[data-more],[data-rule],[data-group],[data-step],[data-mdel],[data-ev],[data-set],[data-tog],[data-goto],button[data-key]');
   if (!e.target.closest('.menu')) $$('.menu>div').forEach(m => m.hidden = true);
   if (e.target.id === 'modal') return closeModal();
-  if (!t) return; const d = t.dataset;
+  if (!t) { const f = e.target.closest('#list .f'); if (f && !e.target.closest('select,textarea,input')) moveTo(f); return; }
+  const d = t.dataset, b = t.closest('.f'), bu = b && unitOf(b);
   if (d.do) { if (t.closest('.menu>div')) t.closest('.menu>div').hidden = true; DO[d.do](t); }
   else if (d.open) openPaper(+d.open);
   else if (d.sec) { cur.sec = d.sec; cur.done = false; const us = unitsOf(cur.pid, d.sec); const u = us.find(wants) || us[0]; $('#list').scrollTop = 0; openUnit(u ? u.key : null); }
-  else if (d.pick !== undefined) pick(+d.pick, d.c);
-  else if (d.rm !== undefined) { const u = curUnit(); if (+d.rm) { change(() => { S.rm[rowOf(u)] = 1; delete S.keep[rowOf(u)]; }); toast('It will be removed on export', 5000, true); next(); } else { change(() => { delete S.rm[rowOf(u)]; S.keep[rowOf(u)] = 1; if (u.codes.length === 1 && !openAsks(u).length) setCell(u, u.codes[0], finalVal(u, u.codes[0])); }); settle(u); } }
-  else if (d.tick) tick(d.tick);
-  else if (d.edit) openEdit(d.edit);
-  else if (d.live) { cur.live = d.live; render(); }
-  else if (d.medit !== undefined) { cur.edit = `m${d.medit}${d.c}`; render(false); }
+  else if (d.tick) tick(bu, b.dataset.f);
+  else if (d.use !== undefined) choose(b, bu.props[b.dataset.f][+d.use].v);
+  else if (d.back) { change(() => { delete S.val[cellOf(bu, b.dataset.f)]; delete S.ok[cellOf(bu, b.dataset.f)]; }); cur.key = bu.key; render(); showEvidence(); }
+  else if (d.more) openEdit(b, b.dataset.f);
+  else if (d.rule) { moveTo(b); cur.rule = cur.rule === d.rule ? null : d.rule; render(false); }
+  else if (d.group) { const us = d.group.split('§').map(k => BYKEY[cur.pid + '/' + k]); change(() => us.forEach(tickAll)); toast(plural(us.length, 'field') + ' marked correct', 5000, true); const u = curUnit(); if (u && left(u)) render(false); else next(); }
+  else if (d.step) step(+d.step);
   else if (d.mdel !== undefined) { change(() => S.manual[cur.pid + '|' + cur.sec].splice(+d.mdel, 1)); render(false); toast('Deleted', 5000, true); }
-  else if (d.ev !== undefined) { cur.ev = +d.ev; showEvidence(); }
-  else if (d.set !== undefined) saveEdit(d.set);
+  else if (d.ev !== undefined) { cur.ev = +d.ev; PDF.find = null; PDF.mark(evItems().map(x => x.l), cur.ev); PDF.bar(); }
+  else if (d.set !== undefined) choose(b, d.set);
   else if (d.tog !== undefined) { t.classList.toggle('on'); t.setAttribute('aria-pressed', t.classList.contains('on')); }
   else if (d.goto) { const [sec, key] = d.goto.split('§'); cur.only = false; cur.sec = sec; openUnit(key); }
   else if (d.key) openUnit(d.key);
 });
-document.addEventListener('change', e => { if (e.target.id === 'only') { cur.only = e.target.checked; cur.done = false; const u = curUnit(); if (cur.only && !(u && state(u) === 'ask')) { cur.key = null; next(); } else if (!cur.key) DO.showall(); else render(); e.target.blur(); } });
-document.addEventListener('input', e => { if (e.target.id === 'note') { const u = curUnit(); if (e.target.value.trim()) S.note[uid(u)] = e.target.value; else delete S.note[uid(u)]; save(); } if (e.target.id === 'find') PDF.search(e.target.value); });
+document.addEventListener('change', e => {
+  const b = e.target.closest && e.target.closest('#list .f'); if (!b || e.target.closest('.edit')) return;
+  if (e.target.matches('select')) return e.target.value === NEWOPT ? openEdit(b, b.dataset.f) : choose(b, e.target.value);
+  // typed text: save it without redrawing, so the click that ended the typing still lands
+  if (commit(b, textOf(e.target))) { cur.edit = null; const u = unitOf(b); if (u && !u.new) { b.classList.add('done'); b.classList.remove('amber'); const k = b.querySelector('.tick'); if (k) { k.className = 'tick on'; k.textContent = '✓'; } } drawHead(); drawBar(); }
+});
+document.addEventListener('focusin', e => { const b = e.target.closest('#list .f'); if (b && e.target.matches('textarea,select,input')) moveTo(b); });
+document.addEventListener('input', e => { if (e.target.matches('#list textarea')) grow(e.target); if (e.target.id === 'note') { const u = curUnit(); if (e.target.value.trim()) S.note[uid(u)] = e.target.value; else delete S.note[uid(u)]; save(); } if (e.target.id === 'find') PDF.search(e.target.value); });
 document.addEventListener('keydown', e => {
   const t = e.target, typing = t.matches && t.matches('input:not([type=checkbox]),textarea,select');
   if (!$('#modal').hidden) { if (e.key === 'Escape') closeModal(); return; }
-  if (e.key === 'Escape') { if (t.id === 'find') { t.value = ''; t.blur(); PDF.search(''); PDF.bar(); } else if (cur.edit) { cur.edit = null; render(); } else if (typing) t.blur(); return; }
-  if (typing) { if (e.key === 'Enter' && !e.shiftKey) { if (t.id === 'find') { e.preventDefault(); PDF.search(t.value, 1); } else if (t.closest('.edit')) { e.preventDefault(); saveEdit(); } } return; }
+  if (e.key === 'Escape') { if (t.id === 'find') { t.value = ''; t.blur(); PDF.search(''); PDF.bar(); } else if (cur.edit) { cur.edit = null; render(false); } else if (t.id === 'note') DO.note(); else if (typing) { if (t.matches('#list textarea')) t.value = t.defaultValue; t.blur(); } return; }
+  if (typing) { if (e.key === 'Enter' && !e.shiftKey) { if (t.id === 'find') { e.preventDefault(); PDF.search(t.value, 1); } else if (t.id === 'note') { e.preventDefault(); DO.note(); } else if (t.closest('.edit')) { e.preventDefault(); edDone(); }
+      else if (t.matches('#list textarea')) { e.preventDefault(); const b = boxOf(t), u = unitOf(b), ch = commit(b, textOf(t)); t.defaultValue = t.value; cur.edit = null; t.blur(); if (!u) render(false); else if (u.codes.length === 1 && !u.new) { if (ch) settle(u); else keep(); } else render(false); }
+      else if (t.matches('select')) { e.preventDefault(); t.blur(); keep(); } } return; }
   if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'z' && cur.pid != null) { e.preventDefault(); undoLast(); } if (e.key.toLowerCase() === 'f' && cur.pid != null) { e.preventDefault(); $('#find').focus(); $('#find').select(); } return; }
   if (e.altKey) return;
   if (cur.pid == null) { if (e.key === 'Enter' && t.dataset && t.dataset.open) openPaper(+t.dataset.open); return; }
   const k = e.key.toLowerCase(), go = f => { e.preventDefault(); f(); };
-  if (k === 'enter') { if (t.matches('button,summary') && t.matches(':focus-visible')) return; return go(cur.done ? DO.nextleft : confirm1); }
+  if (k === 'enter') { if (t.matches('button,summary') && t.matches(':focus-visible')) return; return go(cur.done ? DO.nextleft : keep); }
   if (cur.done && k !== 'z') return;
-  if (/^[1-9]$/.test(k)) go(() => pick(+k - 1)); else if (k === 'e') go(() => { const u = curUnit(); if (u) { const q = asking(u); openEdit(q && q.c || u.codes[0]); } });
-  else if (k === 'u') go(parkUnit); else if (k === 'n') go(DO.note); else if (k === 'z') go(undoLast); else if (k === 'r') go(DO.rule); else if (k === '/') go(() => $('#find').focus());
+  if (k === 's') go(take); else if (k === 'e') go(() => { const b = $('#list .f.cur') || $('#list .f'), t = b && b.querySelector('textarea,select,button.txt'); if (t) { if (t.matches('button')) t.click(); else t.focus(); } });
+  else if (k === 'u') go(parkUnit); else if (k === 'n') go(DO.note); else if (k === 'z') go(undoLast); else if (k === '/') go(() => $('#find').focus());
   else if (k === 'arrowdown' || k === 'j') go(() => step(1)); else if (k === 'arrowup' || k === 'k') go(() => step(-1)); else if (k === ' ') go(cycleEvidence); else if (k === '?') go(help);
 });
 $('#fDir').onchange = $('#fPdf').onchange = e => { PDF.add(e.target.files); };
@@ -616,7 +596,7 @@ async function exportXlsx() {
   const n = stats(Object.values(BYKEY));
   modal(`<h2>Exported to ${esc(name)}</h2><p>${plural(log.length, 'change')} written, and everything you checked is green (${nGreen}). ${n.ask + n.check ? `${plural(n.ask + n.check, 'item')} not checked yet stay uncoloured.` : ''}</p>
     ${bad.length ? `<p style="color:var(--red)"><b>${plural(bad.length, 'change')} not applied</b></p><ul>${bad.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
-    ${open.length ? `<p><b>Unsure and notes</b></p><table>${open.map(r => `<tr><td>${r[1]}. ${esc(P[r[1]].ref)}</td><td>${esc(r[3])}</td><td>${r[2] === 'unsure' ? 'Unsure. ' : ''}${esc(r[4])}</td></tr>`).join('')}</table>` : ''}
+    ${open.length ? `<p><b>Not sure, and notes</b></p><table>${open.map(r => `<tr><td>${r[1]}. ${esc(P[r[1]].ref)}</td><td>${esc(r[3])}</td><td>${r[2] === 'unsure' ? 'Unsure. ' : ''}${esc(r[4])}</td></tr>`).join('')}</table>` : ''}
     ${log.length ? `<details><summary>See the changes</summary><table><tr><th>Paper</th><th>Column</th><th>From</th><th>To</th></tr>${log.map(r => `<tr><td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(String(r[3]).slice(0, 160))}</td><td>${esc(String(r[4]).slice(0, 200))}</td></tr>`).join('')}</table></details>` : ''}
     <p><button class="primary" data-do="close">OK</button> <button id="csv">Download this list (CSV)</button></p>`);
   $('#csv').onclick = () => download(new Blob(['\ufeff' + csv], {type: 'text/csv'}), `changes_${st}.csv`);
@@ -629,13 +609,13 @@ function closeModal() { $('#modal').hidden = true; }
 function toast(t, ms = 2400, canUndo) { const el = $('#toast'); el.innerHTML = esc(t) + (canUndo ? '<button data-do="undo">Undo</button>' : ''); el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, ms); }
 function help() {
   modal(`<h2>How it works</h2>
-  <p>Open a paper and go down the list. Each item opens with its evidence already highlighted in the PDF.</p>
-  <ul><li><b>The checks agree with your sheet:</b> compare it with the PDF and press Enter.</li>
-  <li><b>Yellow, a decision:</b> two checks were run on every paper. Where one disagrees with your sheet you see your value first, then what was suggested. Pick one, or type your own.</li>
-  <li><b>Variables</b> have five fields. Tick them one at a time, or press Enter when all five are right. Click a value to change it.</li></ul>
-  <p>The blue box in the PDF is the variable’s table row. It is found automatically, so now and then it marks the wrong row: use Find in paper.</p>
-  <table class="keys"><tr><td><kbd>Enter</kbd></td><td>It is right, go to the next</td></tr><tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Pick an answer</td></tr><tr><td><kbd>E</kbd></td><td>Type a different value</td></tr><tr><td><kbd>U</kbd></td><td>Unsure: leave it for later</td></tr><tr><td><kbd>Z</kbd></td><td>Undo</td></tr>
-  <tr><td><kbd>Space</kbd></td><td>Show the next piece of evidence</td></tr><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move without answering</td></tr><tr><td><kbd>/</kbd></td><td>Find in the paper</td></tr><tr><td><kbd>N</kbd> <kbd>R</kbd></td><td>Add a note, show the codebook rule</td></tr></table>
+  <ul><li>Each value in your sheet is a box you can change. The evidence for it is marked in the PDF.</li>
+  <li>If it is right, press <kbd>Enter</kbd>. If not, click it, change it, and it is saved.</li>
+  <li>Yellow means a check suggests something else. <kbd>S</kbd> uses the suggestion, <kbd>Enter</kbd> keeps yours.</li>
+  <li>Click a field’s name to see its codebook rule.</li></ul>
+  <p>The blue box in the PDF is the variable’s table row. It is found automatically, so now and then it marks the wrong row.</p>
+  <table class="keys"><tr><td><kbd>Enter</kbd></td><td>Right as shown, go to the next</td></tr><tr><td><kbd>S</kbd></td><td>Use the suggestion</td></tr><tr><td><kbd>U</kbd></td><td>Not sure, leave it for later</td></tr><tr><td><kbd>Z</kbd></td><td>Undo</td></tr>
+  <tr><td><kbd>Space</kbd></td><td>Next passage in the PDF</td></tr><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move without answering</td></tr><tr><td><kbd>E</kbd> <kbd>N</kbd> <kbd>/</kbd></td><td>Change the value, add a note, find in the paper</td></tr></table>
   <p><b>Export Excel</b> writes your answers into a copy of the workbook and colours everything you checked green. Progress is saved in this browser as you go. Save a backup from the menu before changing browser or computer.</p>
   <p class="small soft">Built ${esc(D.built)}.</p><p><button class="primary" data-do="close">OK</button></p>`);
 }

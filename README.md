@@ -27,13 +27,14 @@ highlighted in the PDF beside it. It works offline, and the PDFs never leave you
 
 1. Open `triage.html` in a browser and add the folder with the PDFs (once per browser). Files are
    recognised by name, DOI or title.
-2. Open a paper and go down the list:
-   - **The checks agree with the sheet**: compare with the PDF, press **Enter**.
-   - **Yellow, a decision**: a check disagrees with the sheet. Your value is option 1, the
-     suggestions follow, with who proposed each. Press **1**, **2**… or **E** to type your own.
-   - **Variables** have five fields. Tick them one by one, or press Enter when all are right.
-   - **U** parks an item as unsure, **Z** undoes, **Space** shows the next piece of evidence,
-     **/** searches the paper. *Only decisions* hides everything the checks agree with.
+2. Open a paper. Every value in the sheet is a box you can change, and the passage or table row it
+   came from is marked in the PDF.
+   - Right as shown: press **Enter**. Wrong: click it, change it, done.
+   - Yellow: a check suggests something else. **S** uses the suggestion, **Enter** keeps the sheet's
+     value. Enter never changes the sheet.
+   - *Another option* appears where one check agrees with the sheet and the other words it differently.
+   - *All correct* ticks a whole block. **U** is not sure, **Z** undoes, **Space** shows the next
+     passage, **/** searches the paper. Click a field's name for its codebook rule.
 3. The end of each paper lists what will change in the sheet and what is still unsure.
 4. **Export Excel** writes a copy of the workbook with your answers. Everything you checked is
    green; unsure items are not. Put it in the repo as `organised_extraction.xlsx`.
