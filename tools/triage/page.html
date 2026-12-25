@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extraction check</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="home"></main>
+<main id="review" hidden>
+  <section id="panel" aria-label="Values to check">
+    <div id="phead"></div>
+    <div id="list" tabindex="-1"></div>
+    <div id="bar"></div>
+  </section>
+  <div id="split" title="Drag to resize"></div>
+  <section id="pdf" aria-label="The paper">
+    <div id="pbar"></div>
+    <div id="warn" hidden></div>
+    <div id="pages"></div>
+  </section>
+</main>
+<div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="fDir" multiple webkitdirectory hidden>
+<input type="file" id="fPdf" multiple accept="application/pdf" hidden>
+<input type="file" id="fOne" accept="application/pdf" hidden>
+<input type="file" id="fWb" accept=".xlsx" hidden>
+<input type="file" id="fProg" accept=".json" hidden>
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script id="wb64" type="text/plain">__WORKBOOK_B64__</script>
+<script id="pdfjs" type="text/plain">/*__PDFJS__*/</script>
+<script id="pdfworker" type="text/plain">__PDFJS_WORKER_B64__</script>
+<script>/*__EXCELJS__*/</script>
+<script>/*__LOCATE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

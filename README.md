@@ -22,43 +22,32 @@ pick up edits made here.
 
 ## Triage tool (current workflow)
 
-`triage/triage.html` shows every extracted value for the papers you haven't reviewed (no fill
-colour in the workbook) next to the PDF, with the quote it came from highlighted.
+`triage/triage.html` takes you through each paper one item at a time, with the evidence already
+highlighted in the PDF beside it. It works offline, and the PDFs never leave your computer.
 
-1. Open `triage.html` in a browser (works offline). Click **Choose PDF folder** and select the
-   folder with `paper_01.pdf` … `paper_30.pdf`. Files are matched by name, checksum or title,
-   and never leave your computer.
-2. Pick a paper and work through the Overview, Indicators and Limitations tabs. Each badge
-   shows **finished / total**, and each card is coloured by state: amber = to decide,
-   blue = new row, white = to check, purple = unsure, green = done (or already green in
-   the sheet), red = will be removed. Finished cards fold up. Click a quote to see it in the
-   PDF.
-   - **Overview / Limitations**: **Accept**, **Keep**, **✓ Correct**, **Edit…** or **Unsure**.
-   - **Indicators** (the same three steps for every variable): **1** check the table row,
-     **2** go through the five fields: **Keep** each one you looked at, or Accept / Keep the
-     suggestion on amber fields (or *Accept all suggestions*). A field turns green once kept,
-     accepted or edited, and the row is done when all five are. **3** **✓ Row checked** keeps
-     the whole row at once. To change a value, click it in the "In workbook" column (Enter saves). *Edit row…* edits all
-     five fields at once and marks the row checked. Dropdowns have *Other (type your own)…*,
-     and folded cards have a **✎ Edit** button.
-     Each card links to two pieces of evidence. **▦ Table N: this variable's row** outlines the
-     variable's whole row in blue, including its definition and descriptives. **Text** is the
-     quote from the body text. If a variable has no row of its own (for example the table is
-     transposed or printed sideways, or the variable is only described in the text), the card
-     says so and the text quote is the evidence.
-3. Every field you decide on is filled green on export, just like your manual colouring. That
-   covers Accept, Keep, ✓ Correct, Edit, ✓ Row correct, and rows you add. **Unsure** is not
-   coloured. **Mark section reviewed** colours a whole tab green.
-4. **Save progress** downloads a JSON file, and **Load progress** restores it. Progress is
-   also kept in the browser automatically.
-5. **Export xlsx** writes an updated `organised_extraction.xlsx` and lists every change (with a
-   CSV download). Replace the file in the repo with it.
+1. Open `triage.html` in a browser and add the folder with the PDFs (once per browser). Files are
+   recognised by name, DOI or title.
+2. Open a paper and go down the list:
+   - **The checks agree with the sheet**: compare with the PDF, press **Enter**.
+   - **Yellow, a decision**: a check disagrees with the sheet. Your value is option 1, the
+     suggestions follow, with who proposed each. Press **1**, **2**… or **E** to type your own.
+   - **Variables** have five fields. Tick them one by one, or press Enter when all are right.
+   - **U** parks an item as unsure, **Z** undoes, **Space** shows the next piece of evidence,
+     **/** searches the paper. *Only decisions* hides everything the checks agree with.
+3. The end of each paper lists what will change in the sheet and what is still unsure.
+4. **Export Excel** writes a copy of the workbook with your answers. Everything you checked is
+   green; unsure items are not. Put it in the repo as `organised_extraction.xlsx`.
 
-To rebuild after the workbook or evidence changes:
+Progress is saved in the browser. *Menu, Save a backup* makes a file you can restore elsewhere
+(backups from the earlier version also work).
+
+Two checks feed the questions: `evidence/` (check 1) and `audit/` (check 2, independent; summary in
+`audit/AUDIT.md`). `tools/triage_build.py` merges them into one question per value. The page,
+styles, PDF search and app are in `tools/triage/`. Quotes and table rows are located in the browser
+(`locate.js`), so building does not need the PDFs:
 
 ```bash
-for f in evidence/build_*.py; do python "$f"; done
-python tools/triage_build.py
+python tools/triage_build.py          # add --list to print every open question
 ```
 
 ## Verifying a paper against its PDF (earlier per-paper checklist workflow)
